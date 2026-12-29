@@ -21,6 +21,9 @@
   <!-- modern-screenshot for saving Wrapped Poster as PNG -->
   <script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.min.js"></script>
 
+  <!-- Google Identity Services (for optional Google Drive Sync) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -40,7 +43,7 @@
        ========================================= */
     :root {
       --glass-bg: rgba(255, 255, 255, 0.58);
-      --glass-bg-strong: rgba(255, 255, 255, 0.8);
+      --glass-bg-strong: rgba(255, 255, 255, 0.82);
       --glass-border: rgba(255, 255, 255, 0.84);
       --glass-shadow: 0 12px 36px -8px rgba(155, 130, 195, 0.22), 0 4px 12px -2px rgba(255, 182, 213, 0.14);
       --text-main: #382c4d;
@@ -68,7 +71,6 @@
       100% { background-position: 20% 100%; }
     }
 
-    /* Floating Celestial Orbs & Stars */
     .celestial-layer {
       position: fixed;
       inset: 0;
@@ -105,7 +107,6 @@
       100% { opacity: 0.85; transform: translateY(-10px) rotate(6deg) scale(1.06); }
     }
 
-    /* Frosted Glass Utility Classes */
     .glass {
       background: var(--glass-bg);
       backdrop-filter: blur(18px);
@@ -152,7 +153,6 @@
       transform: scale(0.97);
     }
 
-    /* Card Hover Lift */
     .book-card {
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
@@ -161,7 +161,6 @@
       box-shadow: 0 20px 40px -12px rgba(155, 120, 210, 0.32);
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.35); border-radius: 9999px; }
@@ -170,7 +169,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Wrapped Story Entrance Animations */
     @keyframes slideUpFade {
       0% { opacity: 0; transform: translateY(22px) scale(0.97); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -206,8 +204,6 @@
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
-
-    <!-- Subtle Floating Celestial SVGs (5-pointed stars & ringed planet) -->
     <svg class="celestial-float w-6 h-6 text-white" style="top:13%; left:14%; animation-delay:0s;" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 16.3 6.3 19.8l1.5-6.6-5.1-4.4 6.7-.6L12 2z"/>
     </svg>
@@ -227,11 +223,11 @@
   <div class="relative z-10 min-h-screen flex flex-col pb-24 md:pb-10">
 
     <!-- =========================================
-         TOP FROSTED HEADER (Desktop & Mobile)
+         TOP FROSTED HEADER
          ========================================= -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
       <div class="max-w-7xl mx-auto glass rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        <!-- Brand with Custom Celestial Planet + Crescent Moon + 5-Pointed Stars SVG Logo -->
+        <!-- Brand -->
         <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('library')">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-300 via-pink-200 to-sky-200 flex items-center justify-center shadow-md border border-white/80 shrink-0">
             <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Starlit Library Logo">
@@ -247,13 +243,9 @@
                   <stop offset="1" stop-color="#fbcfe8"/>
                 </linearGradient>
               </defs>
-              <!-- Crescent Moon top-right -->
               <path d="M36.5 9.5a5 5 0 0 1-5.6-5.6 5.8 5.8 0 1 0 5.6 5.6z" fill="#fef08a" stroke="#ffffff" stroke-width="0.9"/>
-              <!-- Tiny 5-pointed star top-left -->
               <path d="M11 8l1.1 2.4 2.6.3-2 1.8.6 2.6L11 13.8l-2.3 1.3.6-2.6-2-1.8 2.6-.3L11 8z" fill="#ffffff"/>
-              <!-- Tiny 5-pointed star bottom-right -->
               <path d="M37 33l.9 1.9 2.1.2-1.6 1.4.5 2.1L37 37.5l-1.9 1.1.5-2.1-1.6-1.4 2.1-.2L37 33z" fill="#fef08a"/>
-              <!-- Ringed Saturn-style Planet -->
               <circle cx="23" cy="26" r="9.5" fill="url(#planetGrad)" stroke="#ffffff" stroke-width="1.2"/>
               <ellipse cx="23" cy="26" rx="17" ry="5.2" transform="rotate(-20 23 26)" stroke="url(#ringGrad)" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
@@ -264,7 +256,7 @@
           </div>
         </div>
 
-        <!-- Desktop Navigation (4 Main Tabs) -->
+        <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-1.5 bg-white/45 p-1.5 rounded-2xl border border-white/75">
           <button onclick="switchTab('library')" data-nav="library" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">Library</button>
           <button onclick="switchTab('rankings')" data-nav="rankings" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">🏆 Top 10</button>
@@ -272,12 +264,19 @@
           <button onclick="switchTab('wrapped')" data-nav="wrapped" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">🌙 Wrapped</button>
         </nav>
 
-        <!-- Right Controls: Backup Modal Trigger + Add Title -->
+        <!-- Right Controls -->
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openBackupModal()" title="Backup & Settings" class="glass-input w-10 h-10 rounded-2xl flex items-center justify-center text-purple-900 hover:bg-white transition" aria-label="Backup and Settings">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <button id="sync-status-btn" onclick="openBackupModal()" title="Google Drive Sync, Backup & Share" class="glass-input h-10 px-3 rounded-2xl flex items-center gap-1.5 text-purple-900 hover:bg-white transition text-xs font-bold" aria-label="Sync, Backup and Settings">
+            <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="sync-status-text" class="hidden sm:inline">Local</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
           </button>
-          <button onclick="openEntryModal()" class="btn-dreamy px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5">
+
+          <button id="readonly-pill" class="hidden h-10 px-3.5 rounded-2xl bg-purple-900/90 text-white text-xs font-bold items-center gap-1.5 border border-white/40 shadow-sm">
+            <span>👁️</span><span>View Only</span>
+          </button>
+
+          <button id="header-add-btn" onclick="openEntryModal()" class="btn-dreamy px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5">
             <span class="text-base leading-none">+</span>
             <span class="hidden sm:inline">Add Title</span>
           </button>
@@ -288,14 +287,34 @@
     <!-- =========================================
          MAIN CONTENT VIEWS
          ========================================= -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+
+      <!-- Read-Only Banner (shown only in ?mode=view or ?view=URL) -->
+      <div id="readonly-banner" class="hidden glass-strong rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border border-purple-200">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-purple-950">
+          <span>🔒</span>
+          <span id="readonly-banner-text">Viewing a shared read-only Starlit Library snapshot. Editing and deleting are disabled.</span>
+        </div>
+        <a id="own-library-link" href="./" class="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm">Open My Own</a>
+      </div>
+
+      <!-- One-Click Sample Cleanup Banner (shown only if untouched pre-existing samples remain) -->
+      <div id="sample-banner" class="hidden glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border border-rose-200/80 bg-rose-50/60">
+        <div class="text-xs sm:text-sm font-semibold text-purple-950">
+          🧹 Found <strong id="sample-banner-count">0</strong> pre-existing sample entries in this browser.
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="confirmDeleteSampleEntries()" class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition">
+            Delete Sample Entries
+          </button>
+        </div>
+      </div>
 
       <!-- ==================== TAB 1: LIBRARY ==================== -->
       <section id="view-library" class="tab-view space-y-5">
 
         <!-- Search, Filters & Sort Glass Panel -->
         <div class="glass rounded-3xl p-4 sm:p-5 space-y-4">
-          <!-- Row 1: Search + Sort -->
           <div class="flex flex-col lg:flex-row gap-3">
             <div class="relative flex-1">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-400">
@@ -304,7 +323,6 @@
               <input id="search-input" type="text" placeholder="Search titles, tropes, origin, type, or review..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm text-purple-950 placeholder-purple-400" oninput="renderLibrary()" />
             </div>
 
-            <!-- Sort Dropdown -->
             <div class="flex items-center gap-2 shrink-0">
               <label for="sort-by" class="text-xs font-bold uppercase tracking-wider text-purple-700/70 hidden sm:inline">Sort:</label>
               <select id="sort-by" onchange="renderLibrary()" class="glass-input px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-900 cursor-pointer flex-1 sm:flex-none">
@@ -320,10 +338,8 @@
             </div>
           </div>
 
-          <!-- Row 2: Reading Status Pills -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="status-filter-pills"></div>
 
-          <!-- Row 3: Secondary Filters -->
           <div class="flex flex-wrap items-center gap-2.5 pt-1 border-t border-white/50">
             <select id="filter-type" onchange="renderLibrary()" class="glass-input px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-900">
               <option value="All">All Types</option>
@@ -345,7 +361,6 @@
             <span id="library-count" class="ml-auto text-xs font-semibold text-purple-700/75">0 titles</span>
           </div>
 
-          <!-- Row 4: Quick Clickable Trope Chips -->
           <div id="popular-tags-row" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
 
@@ -355,9 +370,12 @@
         <!-- Empty State -->
         <div id="library-empty" class="hidden glass rounded-3xl p-12 text-center space-y-3">
           <div class="text-4xl">🪐</div>
-          <h3 class="font-serif italic text-2xl font-bold text-purple-950">No stories match your filters</h3>
-          <p class="text-sm text-purple-800/75 max-w-md mx-auto">Try clearing your search or filters, or add a new BL manhwa, manhua, manga, or novel to your Starlit Library.</p>
-          <button onclick="resetFilters()" class="mt-2 px-5 py-2.5 rounded-2xl bg-white/80 hover:bg-white text-purple-900 font-bold text-sm border border-white shadow-sm transition">Reset Filters</button>
+          <h3 id="library-empty-title" class="font-serif italic text-2xl font-bold text-purple-950">Your Starlit Library is empty</h3>
+          <p id="library-empty-desc" class="text-sm text-purple-800/75 max-w-md mx-auto">Add your first BL manhwa, manhua, manga, or novel, or connect Google Drive to pull your synced library.</p>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button id="empty-reset-btn" onclick="resetFilters()" class="px-5 py-2.5 rounded-2xl bg-white/80 hover:bg-white text-purple-900 font-bold text-sm border border-white shadow-sm transition">Reset Filters</button>
+            <button id="empty-add-btn" onclick="openEntryModal()" class="btn-dreamy px-5 py-2.5 rounded-2xl font-bold text-sm">+ Add Title</button>
+          </div>
         </div>
       </section>
 
@@ -372,7 +390,6 @@
             <p class="text-xs sm:text-sm text-purple-800/75 mt-0.5">Automatically ranked by your rating (/10), with finish date and chapter progress as tie-breakers.</p>
           </div>
 
-          <!-- 4 Category Tabs -->
           <div class="flex flex-wrap gap-2 bg-white/45 p-1.5 rounded-2xl border border-white/80">
             <button onclick="setRankingCategory('Manhua')" data-rank-cat="Manhua" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Manhua</button>
             <button onclick="setRankingCategory('Manhwa')" data-rank-cat="Manhwa" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Manhwa</button>
@@ -381,18 +398,14 @@
           </div>
         </div>
 
-        <!-- Podium (#1, #2, #3) -->
         <div id="rankings-podium" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end"></div>
-
-        <!-- Ranks #4 - #10 -->
         <div id="rankings-list" class="space-y-3"></div>
 
-        <!-- Empty State -->
         <div id="rankings-empty" class="hidden glass rounded-3xl p-12 text-center space-y-3">
           <div class="text-4xl">🌙</div>
           <h3 class="font-serif italic text-2xl font-bold text-purple-950">No rated entries in <span id="rankings-empty-cat"></span> yet</h3>
           <p class="text-sm text-purple-800/75 max-w-md mx-auto">Add a story in this category and give it a rating out of 10 to see it climb your celestial Top 10 podium.</p>
-          <button onclick="openEntryModal()" class="btn-dreamy mt-2 px-6 py-2.5 rounded-2xl text-sm font-bold">+ Add Rated Title</button>
+          <button id="rankings-add-btn" onclick="openEntryModal()" class="btn-dreamy mt-2 px-6 py-2.5 rounded-2xl text-sm font-bold">+ Add Rated Title</button>
         </div>
       </section>
 
@@ -411,10 +424,8 @@
           </div>
         </div>
 
-        <!-- KPI Cards -->
         <div id="stats-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
 
-        <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="glass rounded-3xl p-5 space-y-4">
             <h3 class="font-serif italic text-xl font-bold text-purple-950">Reading Status Breakdown</h3>
@@ -487,7 +498,7 @@
     </main>
 
     <!-- =========================================
-         MOBILE FLOATING BOTTOM NAV (4 Main Tabs)
+         MOBILE FLOATING BOTTOM NAV
          ========================================= -->
     <nav class="md:hidden fixed bottom-3 left-3 right-3 z-30 glass-strong rounded-3xl px-2 py-2 flex items-center justify-around">
       <button onclick="switchTab('library')" data-nav="library" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition">
@@ -510,9 +521,22 @@
   </div>
 
   <!-- =========================================
+       READ-ONLY STORY DETAIL MODAL
+       ========================================= -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeDetailModal()">
+    <div class="glass-strong rounded-[2rem] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-white/70 pb-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700/80">Story Details • Read-Only</span>
+        <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-800 font-bold">✕</button>
+      </div>
+      <div id="detail-modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =========================================
        ADD / EDIT ENTRY MODAL
        ========================================= -->
-  <div id="entry-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeEntryModal()">
     <div class="glass-strong rounded-[2rem] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-5 relative my-auto">
       <div class="flex items-center justify-between border-b border-white/70 pb-3">
         <h2 id="modal-title" class="font-serif italic text-2xl font-bold text-purple-950">Add New Title</h2>
@@ -521,6 +545,7 @@
 
       <form id="entry-form" onsubmit="saveEntry(event)" class="space-y-4">
         <input type="hidden" id="entry-id" />
+        <input type="hidden" id="entry-sync-id" />
 
         <!-- Cover Preview + Local Upload -->
         <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start bg-white/45 p-4 rounded-2xl border border-white/75">
@@ -536,14 +561,14 @@
               </label>
               <button type="button" onclick="clearCover()" class="px-3 py-2 rounded-xl bg-white/55 hover:bg-white/85 text-purple-700 text-xs font-semibold border border-white/75">Clear</button>
             </div>
-            <input id="entry-cover-url" type="text" placeholder="Or paste an image URL..." oninput="updateCoverPreview(this.value)" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-purple-950" />
+            <input id="entry-cover-url" type="text" placeholder="Or paste an https:// image URL..." oninput="updateCoverPreview(this.value)" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-purple-950" />
           </div>
         </div>
 
         <!-- Title -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Title *</label>
-          <input id="entry-title" type="text" required placeholder="e.g., Heaven Official's Blessing" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm font-semibold text-purple-950" />
+          <input id="entry-title" type="text" required placeholder="e.g., The Hunter's Gonna Lay Low" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm font-semibold text-purple-950" />
         </div>
 
         <!-- Origin & Type -->
@@ -644,40 +669,102 @@
   </div>
 
   <!-- =========================================
-       BACKUP & SETTINGS MODAL
+       GOOGLE DRIVE SYNC, BACKUP & SHARE MODAL
        ========================================= -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="glass-strong rounded-[2rem] max-w-lg w-full p-6 space-y-5">
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeBackupModal()">
+    <div class="glass-strong rounded-[2rem] max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 my-auto">
       <div class="flex items-center justify-between border-b border-white/70 pb-3">
         <div class="flex items-center gap-2">
           <span class="text-xl">☁️</span>
-          <h2 class="font-serif italic text-2xl font-bold text-purple-950">Backup & Settings</h2>
+          <h2 class="font-serif italic text-2xl font-bold text-purple-950">Sync, Backup & Share</h2>
         </div>
         <button onclick="closeBackupModal()" class="w-9 h-9 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-800 font-bold">✕</button>
       </div>
 
-      <p class="text-xs sm:text-sm text-purple-800/80">
-        Your library is saved offline in IndexedDB via Dexie.js. Export a JSON file to back up to Google Drive or transfer between your laptop and Android.
-      </p>
+      <!-- SECTION 1: GOOGLE DRIVE SYNC -->
+      <div class="bg-white/55 rounded-2xl p-4 border border-white/85 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Google Drive Sync (Android ↔ Laptop)</h3>
+          <span id="drive-status-text" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Not connected</span>
+        </div>
+        <p class="text-xs text-purple-800/80 leading-relaxed">
+          Syncs to a private file (<code class="bg-white/70 px-1 rounded">starlit-library-data.json</code>) in your own Google Drive using <code class="bg-white/70 px-1 rounded">drive.file</code> scope (this app can only access its own file).
+        </p>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button onclick="exportJSON()" class="btn-dreamy py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
-          <span>⬇️</span> Export JSON
-        </button>
-        <label class="cursor-pointer py-3 px-4 rounded-2xl bg-white/80 hover:bg-white text-purple-900 font-bold text-sm text-center border border-white shadow-sm transition flex items-center justify-center gap-2">
-          <span>⬆️</span> Import JSON
-          <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+        <div class="space-y-1.5">
+          <label for="drive-client-id" class="block text-[11px] font-bold uppercase tracking-wider text-purple-700/80">Google OAuth Web Client ID</label>
+          <input id="drive-client-id" type="text" placeholder="123456789-abc...apps.googleusercontent.com" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-purple-950 font-mono" onchange="saveDriveClientId()" />
+          <div id="drive-last-sync" class="text-[11px] text-purple-700/70"></div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold text-purple-900 cursor-pointer">
+          <input id="drive-autosync-toggle" type="checkbox" checked class="accent-purple-600 rounded" onchange="saveAutoSyncPref()" />
+          Auto-save changes to Google Drive while connected
         </label>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="drive-connect-btn" onclick="connectGoogleDrive()" class="btn-dreamy px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>Connect Google Drive</span>
+          </button>
+          <button id="drive-sync-now-btn" onclick="manualSyncWithDrive()" class="hidden px-4 py-2 rounded-xl bg-white/85 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm">
+            🔄 Sync Now
+          </button>
+          <button id="drive-disconnect-btn" onclick="disconnectGoogleDrive()" class="hidden px-3 py-2 rounded-xl bg-white/60 hover:bg-white text-rose-700 text-xs font-bold border border-white/80">
+            Disconnect
+          </button>
+        </div>
       </div>
 
-      <div class="pt-3 border-t border-white/70 flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-bold text-rose-900">Clear All / Reset</div>
-          <div class="text-[11px] text-purple-800/70">Remove all entries to start fresh.</div>
+      <!-- SECTION 2: LOCAL BACKUP -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Manual JSON Backup</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportJSON()" class="py-2.5 px-4 rounded-2xl bg-white/85 hover:bg-white text-purple-900 font-bold text-xs border border-white shadow-sm transition flex items-center justify-center gap-2">
+            <span>⬇️</span> Export Full Backup
+          </button>
+          <label class="cursor-pointer py-2.5 px-4 rounded-2xl bg-white/85 hover:bg-white text-purple-900 font-bold text-xs text-center border border-white shadow-sm transition flex items-center justify-center gap-2">
+            <span>⬆️</span> Import Backup JSON
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+          </label>
         </div>
-        <button onclick="confirmClearLibrary()" class="px-4 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs border border-rose-200 transition">
-          Clear Library
+      </div>
+
+      <!-- SECTION 3: READ-ONLY FRIEND SHARE -->
+      <div class="bg-purple-50/60 rounded-2xl p-4 border border-white/85 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Share Read-Only Link With Friends</h3>
+        <p class="text-[11px] text-purple-800/80 leading-relaxed">
+          Export <code class="bg-white/80 px-1 rounded">library.json</code>, upload it into the root of your GitHub repo (<code class="bg-white/80 px-1 rounded">starlit-tracker/</code>), and send friends the link below. They can browse, filter, rank, and view Wrapped—never edit.
+        </p>
+        <div class="flex gap-2">
+          <input id="share-view-url-input" type="text" readonly class="glass-input flex-1 px-3 py-2 rounded-xl text-[11px] font-mono text-purple-950" />
+          <button onclick="copyShareUrl()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-purple-900 text-xs font-bold border border-white shrink-0">Copy</button>
+        </div>
+        <button onclick="exportReadOnlySnapshot()" class="w-full py-2.5 rounded-xl bg-white/85 hover:bg-white text-purple-900 font-bold text-xs border border-white shadow-sm transition">
+          📤 Export Read-Only library.json
         </button>
+      </div>
+
+      <!-- SECTION 4: DELETE SAMPLES / CLEAR -->
+      <div class="pt-3 border-t border-white/70 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-rose-900">Delete Sample Entries Only</div>
+            <div class="text-[11px] text-purple-800/70">Removes untouched pre-loaded demo titles (<span id="sample-count-label">0</span> found). Keeps your own entries.</div>
+          </div>
+          <button id="delete-samples-btn" onclick="confirmDeleteSampleEntries()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-200 transition shrink-0">
+            Delete Samples
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-rose-900">Clear Entire Library</div>
+            <div class="text-[11px] text-purple-800/70">Removes all entries from this device (and Drive if connected).</div>
+          </div>
+          <button onclick="confirmClearLibrary()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs border border-rose-200 transition shrink-0">
+            Clear All
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -685,7 +772,7 @@
   <!-- =========================================
        CUSTOM CONFIRMATION MODAL
        ========================================= -->
-  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4">
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this) closeConfirmModal()">
     <div class="glass-strong rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
       <div class="text-3xl">🌙</div>
       <h3 id="confirm-title" class="font-serif italic text-xl font-bold text-purple-950">Are you sure?</h3>
@@ -706,13 +793,9 @@
       <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-pink-400/30 blur-3xl"></div>
     </div>
 
-    <!-- Story Card Frame -->
     <div class="relative z-10 w-full max-w-[430px] h-[90vh] max-h-[820px] rounded-[2.2rem] overflow-hidden shadow-2xl border border-white/30 flex flex-col" style="background: linear-gradient(160deg, #f3e8ff 0%, #fce7f3 50%, #e0f2fe 100%);">
-
-      <!-- Top Segmented Progress Bars -->
       <div id="wrapped-progress-bars" class="relative z-30 flex gap-1.5 px-4 pt-4 pb-2"></div>
 
-      <!-- Top Controls -->
       <div class="relative z-30 flex items-center justify-between px-4 pb-2">
         <span id="wrapped-badge-year" class="px-3 py-1 rounded-full bg-white/70 backdrop-blur-md text-xs font-extrabold text-purple-900 border border-white">2026 WRAPPED</span>
         <div class="flex items-center gap-2">
@@ -721,14 +804,11 @@
         </div>
       </div>
 
-      <!-- Tap Left / Tap Right Navigation Zones -->
       <div class="absolute inset-y-20 left-0 w-1/4 z-20 cursor-pointer" onclick="prevWrappedSlide()" aria-label="Previous slide"></div>
       <div class="absolute inset-y-20 right-0 w-1/4 z-20 cursor-pointer" onclick="nextWrappedSlide()" aria-label="Next slide"></div>
 
-      <!-- Slide Content Container -->
       <div id="wrapped-slide-content" class="relative z-10 flex-1 px-5 pb-4 flex flex-col justify-center overflow-y-auto no-scrollbar"></div>
 
-      <!-- Bottom Prev / Next Controls -->
       <div class="relative z-30 flex items-center justify-between px-5 pb-4 pt-2">
         <button onclick="prevWrappedSlide()" class="px-4 py-2 rounded-2xl bg-white/70 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm">← Prev</button>
         <span id="wrapped-slide-counter" class="text-xs font-bold text-purple-900/70">1 / 7</span>
@@ -747,16 +827,55 @@
        APPLICATION JAVASCRIPT
        ========================================= -->
   <script>
-    // =========================================
-    // 1. DEXIE.JS OFFLINE DATABASE SETUP
-    // =========================================
-    const db = new Dexie('StarlitLibraryDB');
-    db.version(1).stores({
-      entries: '++id, title, origin, type, workStatus, readingStatus, finishDate, rating, createdAt'
-    });
+    // Optional: Paste your Google OAuth Web Client ID here once and commit to GitHub Pages
+    // so both laptop and Android are pre-configured (Web Client ID is public; NEVER paste a Client Secret).
+    const DEFAULT_GOOGLE_CLIENT_ID = '';
+
+    // Storage Keys
+    const MIRROR_KEY = 'starlit_library_mirror_v1';
+    const TOMBSTONES_KEY = 'starlit_library_tombstones_v1';
+    const SEEDED_KEY = 'starlit_library_seeded';
+    const DRIVE_CLIENT_ID_KEY = 'starlit_drive_client_id';
+    const DRIVE_FILE_ID_KEY = 'starlit_drive_file_id';
+    const DRIVE_AUTOSYNC_KEY = 'starlit_drive_autosync';
+    const DRIVE_LAST_SYNC_KEY = 'starlit_drive_last_sync';
+    const DRIVE_TOKEN_SESSION_KEY = 'starlit_drive_token_session';
+    const DRIVE_FILE_NAME = 'starlit-library-data.json';
+
+    // Exact title->review pairs for the 10 built-in demo entries so we can remove ONLY untouched samples
+    const BUILTIN_SAMPLES = new Map([
+      ["Heaven Official's Blessing", { syncId: 'sample_tgcf', review: 'Eight hundred years of devotion and not a single dull chapter. Hua Cheng set the bar impossibly high.' }],
+      ['Semantic Error', { syncId: 'sample_semantic_error', review: 'Peak banter between Sangwoo and Jaeyoung. Crisp art style and hilarious campus tension.' }],
+      ['Little Mushroom', { syncId: 'sample_little_mushroom', review: 'Hauntingly beautiful sci-fi tale about a tiny mushroom searching for his spore at the end of the world.' }],
+      ['Passion', { syncId: 'sample_passion', review: 'Intense psychological dynamics and unforgettable character chemistry from start to finish.' }],
+      ['Here U Are', { syncId: 'sample_here_u_are', review: 'Warm campus vibes and gentle emotional growth. YuYang and Li Huan are pure comfort.' }],
+      ['19 Days', { syncId: 'sample_19_days', review: 'Chaotic friendship and tender slow-burn moments. Letting chapters pile up so I can binge!' }],
+      ['Given', { syncId: 'sample_given', review: 'Music, grief, and healing woven together so delicately. Made me cry in the best way.' }],
+      ['Sasaki and Miyano', { syncId: 'sample_sasaki_miyano', review: 'Wholesome, respectful, and endlessly cute. The ultimate palate cleanser after heavy angst.' }],
+      ['Lost in the Cloud', { syncId: 'sample_lost_cloud', review: 'Stunning emotional storytelling. Marinating so I can read the finale in one sitting.' }],
+      ['Painter of the Night', { syncId: 'sample_painter_night', review: 'Gorgeous historical artwork, though the early pacing was a bit too intense for my current mood.' }]
+    ]);
+
+    // Dexie initialization (safe fallback to localStorage if CDN fails)
+    let db = null;
+    let useDexie = false;
+    try {
+      if (typeof window.Dexie === 'function') {
+        db = new Dexie('StarlitLibraryDB');
+        db.version(1).stores({
+          entries: '++id, title, origin, type, workStatus, readingStatus, finishDate, rating, createdAt'
+        });
+        useDexie = true;
+      }
+    } catch (err) {
+      console.warn('Dexie unavailable, using localStorage fallback:', err);
+      useDexie = false;
+    }
 
     // App State
     let allEntries = [];
+    let tombstones = {};
+    let isReadOnly = false;
     let currentTab = 'library';
     let activeStatusFilter = 'All';
     let activeTagFilter = '';
@@ -764,6 +883,16 @@
     let modalTags = [];
     let currentCoverData = '';
     let confirmCallback = null;
+
+    // Google Drive State
+    let driveTokenClient = null;
+    let driveAccessToken = '';
+    let driveTokenExpiry = 0;
+    let driveFileId = '';
+    let driveAutoSync = true;
+    let driveSyncInFlight = false;
+    let drivePushPending = false;
+    let drivePushTimer = null;
 
     // Wrapped State
     let wrappedYear = '2026';
@@ -790,215 +919,68 @@
 
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    // 10 Realistic Sample BL Entries across Manhwa, Manhua, Manga, Danmei, Korean Webnovel, Novel
-    const SAMPLE_ENTRIES = [
-      {
-        title: "Heaven Official's Blessing",
-        cover: '',
-        origin: 'CN',
-        type: 'Danmei',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 244,
-        finishDate: '2026-02-14',
-        rating: 10,
-        tags: ['Slow Burn', 'Devoted Top', 'Fantasy', 'Angst'],
-        review: 'Eight hundred years of devotion and not a single dull chapter. Hua Cheng set the bar impossibly high.',
-        createdAt: Date.now() - 86400000 * 90
-      },
-      {
-        title: 'Semantic Error',
-        cover: '',
-        origin: 'KR',
-        type: 'Manhwa',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 96,
-        finishDate: '2026-04-19',
-        rating: 9.7,
-        tags: ['Enemies to Lovers', 'Fluff', 'Slow Burn'],
-        review: 'Peak banter between Sangwoo and Jaeyoung. Crisp art style and hilarious campus tension.',
-        createdAt: Date.now() - 86400000 * 80
-      },
-      {
-        title: 'Little Mushroom',
-        cover: '',
-        origin: 'CN',
-        type: 'Novel',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 84,
-        finishDate: '2026-08-22',
-        rating: 9.6,
-        tags: ['Angst', 'Slow Burn', 'Hurt/Comfort', 'Found Family'],
-        review: 'Hauntingly beautiful sci-fi tale about a tiny mushroom searching for his spore at the end of the world.',
-        createdAt: Date.now() - 86400000 * 70
-      },
-      {
-        title: 'Passion',
-        cover: '',
-        origin: 'KR',
-        type: 'Korean Webnovel',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 162,
-        finishDate: '2026-08-05',
-        rating: 9.4,
-        tags: ['Enemies to Lovers', 'Angst', 'Slow Burn'],
-        review: 'Intense psychological dynamics and unforgettable character chemistry from start to finish.',
-        createdAt: Date.now() - 86400000 * 60
-      },
-      {
-        title: 'Here U Are',
-        cover: '',
-        origin: 'CN',
-        type: 'Manhua',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 140,
-        finishDate: '2026-05-11',
-        rating: 9.5,
-        tags: ['Fluff', 'Older Bottom', 'Found Family'],
-        review: 'Warm campus vibes and gentle emotional growth. YuYang and Li Huan are pure comfort.',
-        createdAt: Date.now() - 86400000 * 50
-      },
-      {
-        title: '19 Days',
-        cover: '',
-        origin: 'CN',
-        type: 'Manhua',
-        workStatus: 'In-progress',
-        readingStatus: 'Marinating',
-        chapterProgress: 445,
-        finishDate: '',
-        rating: 9.2,
-        tags: ['Fluff', 'Found Family', 'Slow Burn'],
-        review: 'Chaotic friendship and tender slow-burn moments. Letting chapters pile up so I can binge!',
-        createdAt: Date.now() - 86400000 * 42
-      },
-      {
-        title: 'Given',
-        cover: '',
-        origin: 'JP',
-        type: 'Manga',
-        workStatus: 'Completed',
-        readingStatus: 'Completed',
-        chapterProgress: 51,
-        finishDate: '2026-06-18',
-        rating: 9.8,
-        tags: ['Hurt/Comfort', 'Angst', 'Found Family'],
-        review: 'Music, grief, and healing woven together so delicately. Made me cry in the best way.',
-        createdAt: Date.now() - 86400000 * 35
-      },
-      {
-        title: 'Sasaki and Miyano',
-        cover: '',
-        origin: 'JP',
-        type: 'Manga',
-        workStatus: 'In-progress',
-        readingStatus: 'Reading',
-        chapterProgress: 58,
-        finishDate: '',
-        rating: 9.1,
-        tags: ['Fluff', 'Slow Burn'],
-        review: 'Wholesome, respectful, and endlessly cute. The ultimate palate cleanser after heavy angst.',
-        createdAt: Date.now() - 86400000 * 28
-      },
-      {
-        title: 'Lost in the Cloud',
-        cover: '',
-        origin: 'KR',
-        type: 'Manhwa',
-        workStatus: 'In-progress',
-        readingStatus: 'Marinating',
-        chapterProgress: 118,
-        finishDate: '',
-        rating: 9.3,
-        tags: ['Angst', 'Enemies to Lovers', 'Slow Burn'],
-        review: 'Stunning emotional storytelling. Marinating so I can read the finale in one sitting.',
-        createdAt: Date.now() - 86400000 * 18
-      },
-      {
-        title: 'Painter of the Night',
-        cover: '',
-        origin: 'KR',
-        type: 'Manhwa',
-        workStatus: 'Completed',
-        readingStatus: 'Dropped',
-        chapterProgress: 42,
-        finishDate: '',
-        rating: 7.4,
-        tags: ['Historical', 'Angst'],
-        review: 'Gorgeous historical artwork, though the early pacing was a bit too intense for my current mood.',
-        createdAt: Date.now() - 86400000 * 10
-      }
-    ];
-
     // =========================================
-    // 2. BOOTSTRAP & NAVIGATION
-    // =========================================
-    async function bootstrap() {
-      try {
-        allEntries = await db.entries.toArray();
-        if (allEntries.length === 0 && !localStorage.getItem('starlit_library_seeded')) {
-          await db.entries.bulkAdd(SAMPLE_ENTRIES);
-          localStorage.setItem('starlit_library_seeded', 'true');
-          allEntries = await db.entries.toArray();
-        }
-        renderTagSuggestions();
-        refreshAllViews();
-        switchTab('library');
-      } catch (err) {
-        console.error('Dexie init error:', err);
-        showToast('Offline storage could not load.', '⚠️');
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      const target = document.getElementById(`view-${tab}`);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === tab;
-        btn.className = active
-          ? 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-purple-950 shadow-sm transition-all'
-          : 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-purple-800/75 hover:text-purple-950 hover:bg-white/50 transition-all';
-      });
-
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        const active = btn.dataset.nav === tab;
-        btn.className = active
-          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-bold bg-purple-100/90 text-purple-950 shadow-sm transition'
-          : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-semibold text-purple-800/70 transition';
-      });
-
-      if (tab === 'rankings') renderRankings();
-      if (tab === 'stats') renderStats();
-      if (tab === 'wrapped') populateYearSelectors();
-    }
-
-    function refreshAllViews() {
-      populateFilterDropdowns();
-      populateYearSelectors();
-      renderStatusPills();
-      renderPopularTags();
-      renderLibrary();
-      if (currentTab === 'rankings') renderRankings();
-      if (currentTab === 'stats') renderStats();
-    }
-
-    // =========================================
-    // 3. UTILITIES & CELESTIAL FALLBACK COVER
+    // 1. UTILITIES & SAFETY HELPERS
     // =========================================
     function escapeHTML(str) {
-      if (!str) return '';
+      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeImageSrc(src) {
+      if (!src) return false;
+      const s = String(src).trim();
+      return s.startsWith('data:image/') || s.startsWith('https://') || s.startsWith('http://');
+    }
+
+    function sanitizeSyncId(val) {
+      const cleaned = String(val || '').replace(/[^a-zA-Z0-9_-]/g, '');
+      return cleaned || genSyncId();
+    }
+
+    function genSyncId() {
+      const rand = Math.random().toString(36).slice(2, 10);
+      return `sl_${Date.now().toString(36)}_${rand}`;
+    }
+
+    function isUntouchedSample(entry) {
+      if (!entry) return false;
+      if (entry.isSample === true) return true;
+      const meta = BUILTIN_SAMPLES.get(entry.title);
+      return Boolean(meta && (entry.review || '') === meta.review);
+    }
+
+    function normalizeEntry(raw) {
+      const sampleMeta = BUILTIN_SAMPLES.get(raw.title);
+      const untouchedSample = Boolean(raw.isSample === true || (sampleMeta && (raw.review || '') === sampleMeta.review));
+      const syncId = raw.syncId
+        ? sanitizeSyncId(raw.syncId)
+        : (untouchedSample ? sampleMeta.syncId : genSyncId());
+
+      const normalized = {
+        ...raw,
+        syncId,
+        title: String(raw.title || '').trim(),
+        cover: isSafeImageSrc(raw.cover) ? String(raw.cover).trim() : '',
+        origin: String(raw.origin || '').trim().toUpperCase(),
+        type: String(raw.type || 'Manhwa').trim(),
+        workStatus: raw.workStatus || 'In-progress',
+        readingStatus: raw.readingStatus || 'Reading',
+        chapterProgress: Math.max(0, parseInt(raw.chapterProgress, 10) || 0),
+        finishDate: raw.finishDate || '',
+        rating: Math.min(10, Math.max(0, parseFloat(raw.rating) || 0)),
+        tags: Array.isArray(raw.tags) ? raw.tags.map(t => String(t).trim()).filter(Boolean) : [],
+        review: String(raw.review || '').trim(),
+        createdAt: Number(raw.createdAt) || Date.now(),
+        updatedAt: Number(raw.updatedAt) || (untouchedSample ? 1 : (Number(raw.createdAt) || Date.now()))
+      };
+      if (untouchedSample) normalized.isSample = true;
+      return normalized;
     }
 
     function getPastelGradient(seedStr) {
@@ -1027,7 +1009,7 @@
           ${compact ? '' : `<span class="font-serif italic text-sm font-bold text-purple-950/80 line-clamp-2 leading-snug px-1">${escapeHTML(entry.title)}</span>`}
         </div>`;
 
-      if (entry.cover) {
+      if (isSafeImageSrc(entry.cover)) {
         return `<img src="${escapeHTML(entry.cover)}" alt="${escapeHTML(entry.title)}" class="${sizeClasses} object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                 <div style="display:none;" class="${sizeClasses} bg-gradient-to-br ${getPastelGradient(entry.title)} flex flex-col items-center justify-center p-2 text-center">
                   <span class="text-xl">🪐</span>
@@ -1042,16 +1024,26 @@
       document.getElementById('toast-icon').textContent = icon;
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
+    // FIXED: Capture callback BEFORE closing modal (previously nulled callback before invoking it)
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       confirmCallback = onConfirm;
-      document.getElementById('confirm-action-btn').onclick = () => {
+      const actionBtn = document.getElementById('confirm-action-btn');
+      actionBtn.onclick = async () => {
+        const cb = confirmCallback;
         closeConfirmModal();
-        if (confirmCallback) confirmCallback();
+        if (typeof cb === 'function') {
+          try {
+            await cb();
+          } catch (err) {
+            console.error('Confirm action failed:', err);
+            showToast('Action failed—please try again.', '⚠️');
+          }
+        }
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
@@ -1062,7 +1054,652 @@
     }
 
     // =========================================
-    // 4. LIBRARY VIEW, FILTERING & SORTING
+    // 2. DUAL-LAYER PERSISTENCE (Dexie + localStorage Mirror)
+    // =========================================
+    function loadTombstones() {
+      try {
+        const raw = localStorage.getItem(TOMBSTONES_KEY);
+        tombstones = raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        tombstones = {};
+      }
+    }
+
+    function saveTombstones() {
+      try {
+        localStorage.setItem(TOMBSTONES_KEY, JSON.stringify(tombstones));
+      } catch (_) {}
+    }
+
+    function saveLocalMirror() {
+      try {
+        localStorage.setItem(MIRROR_KEY, JSON.stringify({
+          updatedAt: Date.now(),
+          entries: allEntries
+        }));
+      } catch (_) {
+        // Fallback without base64 images if localStorage quota is full
+        try {
+          const light = allEntries.map(e => ({
+            ...e,
+            cover: (e.cover && e.cover.startsWith('data:')) ? '' : (e.cover || '')
+          }));
+          localStorage.setItem(MIRROR_KEY, JSON.stringify({
+            updatedAt: Date.now(),
+            entries: light
+          }));
+        } catch (__) {}
+      }
+    }
+
+    function loadLocalMirror() {
+      try {
+        const raw = localStorage.getItem(MIRROR_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed.entries) ? parsed.entries : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function replaceAllInStorage(entries) {
+      allEntries = entries.map(normalizeEntry);
+      if (useDexie) {
+        await db.transaction('rw', db.entries, async () => {
+          await db.entries.clear();
+          const cleanCopies = allEntries.map(e => {
+            const copy = { ...e };
+            delete copy.id;
+            return copy;
+          });
+          if (cleanCopies.length > 0) {
+            await db.entries.bulkAdd(cleanCopies);
+          }
+        });
+        allEntries = (await db.entries.toArray()).map(normalizeEntry);
+      }
+      saveLocalMirror();
+    }
+
+    async function upsertEntryInStorage(entryObj) {
+      const normalized = normalizeEntry(entryObj);
+      if (useDexie) {
+        if (normalized.id !== undefined && normalized.id !== null) {
+          await db.entries.put(normalized);
+        } else {
+          const existing = allEntries.find(e => e.syncId === normalized.syncId);
+          if (existing && existing.id !== undefined) {
+            normalized.id = existing.id;
+            await db.entries.put(normalized);
+          } else {
+            delete normalized.id;
+            const newId = await db.entries.add(normalized);
+            normalized.id = newId;
+          }
+        }
+        allEntries = (await db.entries.toArray()).map(normalizeEntry);
+      } else {
+        const idx = allEntries.findIndex(e => e.syncId === normalized.syncId);
+        if (idx >= 0) allEntries[idx] = normalized;
+        else allEntries.push(normalized);
+      }
+      saveLocalMirror();
+    }
+
+    async function deleteBySyncIdsInStorage(syncIdsToDelete) {
+      const idSet = new Set(syncIdsToDelete);
+      if (idSet.size === 0) return;
+
+      const now = Date.now();
+      idSet.forEach(sid => { tombstones[sid] = now; });
+      saveTombstones();
+
+      if (useDexie) {
+        const currentDbRows = await db.entries.toArray();
+        const keysToDelete = [];
+        currentDbRows.forEach(row => {
+          const sid = row.syncId || (isUntouchedSample(row) ? BUILTIN_SAMPLES.get(row.title).syncId : '');
+          if (idSet.has(sid) && row.id !== undefined) {
+            keysToDelete.push(row.id);
+          }
+        });
+        if (keysToDelete.length > 0) {
+          await db.entries.bulkDelete(keysToDelete);
+        }
+        allEntries = (await db.entries.toArray()).map(normalizeEntry);
+      } else {
+        allEntries = allEntries.filter(e => !idSet.has(e.syncId));
+      }
+
+      saveLocalMirror();
+      scheduleDrivePush();
+    }
+
+    // =========================================
+    // 3. BOOTSTRAP & READ-ONLY MODE
+    // =========================================
+    function applyReadOnlyUI(messageText) {
+      document.getElementById('readonly-banner').classList.remove('hidden');
+      if (messageText) {
+        document.getElementById('readonly-banner-text').textContent = messageText;
+      }
+      document.getElementById('readonly-pill').classList.remove('hidden');
+      document.getElementById('readonly-pill').classList.add('flex');
+      document.getElementById('sync-status-btn').classList.add('hidden');
+      document.getElementById('header-add-btn').classList.add('hidden');
+      document.getElementById('empty-add-btn').classList.add('hidden');
+      document.getElementById('rankings-add-btn').classList.add('hidden');
+      document.getElementById('sample-banner').classList.add('hidden');
+      const ownLink = document.getElementById('own-library-link');
+      ownLink.href = window.location.origin + window.location.pathname;
+    }
+
+    async function bootstrapReadOnly(sourceUrl) {
+      isReadOnly = true;
+      applyReadOnlyUI();
+      renderTagSuggestions();
+      try {
+        const res = await fetch(sourceUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = await res.json();
+        const list = Array.isArray(parsed) ? parsed : (parsed.entries || []);
+        allEntries = list.filter(item => item && item.title).map(normalizeEntry);
+        refreshAllViews();
+        switchTab('library');
+      } catch (err) {
+        console.error('Read-only load error:', err);
+        allEntries = [];
+        refreshAllViews();
+        switchTab('library');
+        document.getElementById('library-empty-title').textContent = 'Shared library not found';
+        document.getElementById('library-empty-desc').textContent = 'Upload library.json into your GitHub repo root (or verify the ?view= URL is public HTTPS JSON), then refresh.';
+      }
+    }
+
+    async function bootstrap() {
+      // Check for Read-Only query parameters FIRST
+      const params = new URLSearchParams(window.location.search);
+      const customViewUrl = params.get('view');
+      const mode = params.get('mode');
+
+      if (mode === 'view') {
+        await bootstrapReadOnly(`./library.json?t=${Date.now()}`);
+        return;
+      }
+      if (customViewUrl) {
+        if (/^https:\/\//i.test(customViewUrl)) {
+          await bootstrapReadOnly(customViewUrl);
+        } else {
+          isReadOnly = true;
+          applyReadOnlyUI('Invalid share URL: only https:// JSON URLs are allowed.');
+          refreshAllViews();
+          switchTab('library');
+        }
+        return;
+      }
+
+      // Request persistent browser storage so Android Chrome doesn't evict IndexedDB
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      // Set share preview link
+      const shareInput = document.getElementById('share-view-url-input');
+      if (shareInput) {
+        shareInput.value = `${window.location.origin}${window.location.pathname}?mode=view`;
+      }
+
+      loadTombstones();
+      localStorage.setItem(SEEDED_KEY, 'true'); // Never auto-reseed sample entries
+
+      try {
+        let loaded = [];
+        if (useDexie) {
+          loaded = await db.entries.toArray();
+        }
+        // Recover from localStorage mirror if IndexedDB was cleared/empty while mirror had entries
+        if (loaded.length === 0) {
+          const mirrorEntries = loadLocalMirror();
+          if (mirrorEntries.length > 0) {
+            await replaceAllInStorage(mirrorEntries);
+            loaded = allEntries;
+            showToast('Restored library from local backup!', '💾');
+          }
+        }
+
+        // Backfill syncId & updatedAt cleanly on any pre-existing v1 entries
+        let needsBackfill = false;
+        const normalized = loaded.map(raw => {
+          const n = normalizeEntry(raw);
+          if (!raw.syncId || !raw.updatedAt) needsBackfill = true;
+          return n;
+        });
+
+        allEntries = normalized;
+        if (needsBackfill && useDexie && allEntries.length > 0) {
+          await db.transaction('rw', db.entries, async () => {
+            for (const e of allEntries) {
+              if (e.id !== undefined) await db.entries.put(e);
+            }
+          });
+        }
+        saveLocalMirror();
+      } catch (err) {
+        console.error('Storage init error:', err);
+        allEntries = loadLocalMirror().map(normalizeEntry);
+        showToast('Using local fallback storage.', '⚠️');
+      }
+
+      // Load Drive settings & session token if still valid
+      initDriveSettings();
+
+      renderTagSuggestions();
+      refreshAllViews();
+      switchTab('library');
+
+      // If user has an active Drive session token from this tab session, pull & merge in background
+      if (driveAccessToken && Date.now() < driveTokenExpiry) {
+        syncWithDrive({ silent: true });
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-purple-950 shadow-sm transition-all'
+          : 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-purple-800/75 hover:text-purple-950 hover:bg-white/50 transition-all';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-bold bg-purple-100/90 text-purple-950 shadow-sm transition'
+          : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-semibold text-purple-800/70 transition';
+      });
+
+      if (tab === 'rankings') renderRankings();
+      if (tab === 'stats') renderStats();
+      if (tab === 'wrapped') populateYearSelectors();
+    }
+
+    function updateSampleIndicators() {
+      const sampleCount = allEntries.filter(isUntouchedSample).length;
+      const banner = document.getElementById('sample-banner');
+      const bannerCount = document.getElementById('sample-banner-count');
+      const modalLabel = document.getElementById('sample-count-label');
+      const delBtn = document.getElementById('delete-samples-btn');
+
+      if (modalLabel) modalLabel.textContent = sampleCount;
+      if (delBtn) {
+        delBtn.disabled = sampleCount === 0;
+        delBtn.classList.toggle('opacity-50', sampleCount === 0);
+        delBtn.classList.toggle('cursor-not-allowed', sampleCount === 0);
+      }
+
+      if (!isReadOnly && sampleCount > 0) {
+        bannerCount.textContent = sampleCount;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function refreshAllViews() {
+      updateSampleIndicators();
+      populateFilterDropdowns();
+      populateYearSelectors();
+      renderStatusPills();
+      renderPopularTags();
+      renderLibrary();
+      if (currentTab === 'rankings') renderRankings();
+      if (currentTab === 'stats') renderStats();
+    }
+
+    // =========================================
+    // 4. GOOGLE DRIVE SYNC (GIS + Drive API v3)
+    // =========================================
+    function getEffectiveClientId() {
+      return (localStorage.getItem(DRIVE_CLIENT_ID_KEY) || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+    }
+
+    function initDriveSettings() {
+      const cidInput = document.getElementById('drive-client-id');
+      if (cidInput) cidInput.value = getEffectiveClientId();
+
+      driveFileId = localStorage.getItem(DRIVE_FILE_ID_KEY) || '';
+      const storedAuto = localStorage.getItem(DRIVE_AUTOSYNC_KEY);
+      driveAutoSync = storedAuto === null ? true : storedAuto === 'true';
+      const toggle = document.getElementById('drive-autosync-toggle');
+      if (toggle) toggle.checked = driveAutoSync;
+
+      try {
+        const sess = JSON.parse(sessionStorage.getItem(DRIVE_TOKEN_SESSION_KEY) || 'null');
+        if (sess && sess.token && sess.expiry && Date.now() < sess.expiry) {
+          driveAccessToken = sess.token;
+          driveTokenExpiry = sess.expiry;
+          updateSyncUI('connected');
+          return;
+        }
+      } catch (_) {}
+
+      updateSyncUI(getEffectiveClientId() ? 'disconnected' : 'local');
+    }
+
+    function saveDriveClientId() {
+      const val = document.getElementById('drive-client-id').value.trim();
+      localStorage.setItem(DRIVE_CLIENT_ID_KEY, val);
+      driveTokenClient = null;
+      updateSyncUI(val ? (driveAccessToken ? 'connected' : 'disconnected') : 'local');
+      showToast('Client ID saved locally.', '⚙️');
+    }
+
+    function saveAutoSyncPref() {
+      driveAutoSync = document.getElementById('drive-autosync-toggle').checked;
+      localStorage.setItem(DRIVE_AUTOSYNC_KEY, String(driveAutoSync));
+    }
+
+    function updateSyncUI(state) {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const badge = document.getElementById('drive-status-text');
+      const connectBtn = document.getElementById('drive-connect-btn');
+      const syncNowBtn = document.getElementById('drive-sync-now-btn');
+      const disconnectBtn = document.getElementById('drive-disconnect-btn');
+      const lastSyncEl = document.getElementById('drive-last-sync');
+
+      const lastIso = localStorage.getItem(DRIVE_LAST_SYNC_KEY);
+      if (lastSyncEl) {
+        lastSyncEl.textContent = lastIso ? `Last synced: ${new Date(lastIso).toLocaleString()}` : '';
+      }
+
+      if (state === 'syncing') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
+        text.textContent = 'Syncing...';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800';
+        badge.textContent = 'Syncing...';
+      } else if (state === 'connected' || state === 'synced') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        text.textContent = 'Synced';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Connected & Synced';
+        connectBtn.classList.add('hidden');
+        syncNowBtn.classList.remove('hidden');
+        disconnectBtn.classList.remove('hidden');
+      } else if (state === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+        text.textContent = 'Reconnect';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        badge.textContent = 'Reconnect Needed';
+        connectBtn.classList.remove('hidden');
+        syncNowBtn.classList.add('hidden');
+        disconnectBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        text.textContent = state === 'disconnected' ? 'Drive Off' : 'Local';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = state === 'disconnected' ? 'Ready to Connect' : 'Not Connected';
+        connectBtn.classList.remove('hidden');
+        syncNowBtn.classList.add('hidden');
+        disconnectBtn.classList.add('hidden');
+      }
+    }
+
+    function connectGoogleDrive() {
+      const clientId = document.getElementById('drive-client-id').value.trim() || getEffectiveClientId();
+      if (!clientId) {
+        showToast('Paste your Google OAuth Web Client ID first.', '⚠️');
+        document.getElementById('drive-client-id').focus();
+        return;
+      }
+      localStorage.setItem(DRIVE_CLIENT_ID_KEY, clientId);
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('Google Sign-In script still loading—try again in a moment.', '⏳');
+        return;
+      }
+
+      if (!driveTokenClient) {
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: (resp) => {
+            if (resp.error) {
+              console.error('GIS auth error:', resp);
+              showToast('Google sign-in canceled or failed.', '⚠️');
+              updateSyncUI('error');
+              return;
+            }
+            driveAccessToken = resp.access_token;
+            const expiresInSec = Number(resp.expires_in) || 3500;
+            driveTokenExpiry = Date.now() + (expiresInSec - 60) * 1000;
+            try {
+              sessionStorage.setItem(DRIVE_TOKEN_SESSION_KEY, JSON.stringify({
+                token: driveAccessToken,
+                expiry: driveTokenExpiry
+              }));
+            } catch (_) {}
+            syncWithDrive({ silent: false });
+          }
+        });
+      }
+
+      driveTokenClient.requestAccessToken({ prompt: 'select_account' });
+    }
+
+    function disconnectGoogleDrive() {
+      if (driveAccessToken && window.google?.accounts?.oauth2?.revoke) {
+        try { window.google.accounts.oauth2.revoke(driveAccessToken, () => {}); } catch (_) {}
+      }
+      driveAccessToken = '';
+      driveTokenExpiry = 0;
+      sessionStorage.removeItem(DRIVE_TOKEN_SESSION_KEY);
+      updateSyncUI('disconnected');
+      showToast('Disconnected from Drive. Local data kept safe.', '☁️');
+    }
+
+    async function driveFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${driveAccessToken}`);
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        driveAccessToken = '';
+        driveTokenExpiry = 0;
+        sessionStorage.removeItem(DRIVE_TOKEN_SESSION_KEY);
+        updateSyncUI('error');
+        throw new Error('AUTH_EXPIRED');
+      }
+      return res;
+    }
+
+    function mergeLibraries(localList, localTomb, remoteList, remoteTomb) {
+      const mergedTomb = { ...(localTomb || {}) };
+      Object.entries(remoteTomb || {}).forEach(([sid, ts]) => {
+        const num = Number(ts) || 0;
+        if (!mergedTomb[sid] || num > mergedTomb[sid]) mergedTomb[sid] = num;
+      });
+
+      const bySyncId = new Map();
+      const ingest = (list) => {
+        (list || []).forEach(raw => {
+          if (!raw || !raw.title) return;
+          const entry = normalizeEntry(raw);
+          const delAt = mergedTomb[entry.syncId] || 0;
+          if (delAt && delAt >= (entry.updatedAt || 0)) return;
+          const prev = bySyncId.get(entry.syncId);
+          if (!prev || (entry.updatedAt || 0) > (prev.updatedAt || 0)) {
+            bySyncId.set(entry.syncId, entry);
+          }
+        });
+      };
+
+      ingest(localList);
+      ingest(remoteList);
+
+      const finalEntries = [...bySyncId.values()].filter(e => {
+        const delAt = mergedTomb[e.syncId] || 0;
+        return !(delAt && delAt >= (e.updatedAt || 0));
+      });
+
+      return { entries: finalEntries, tombstones: mergedTomb };
+    }
+
+    async function findDriveFileId() {
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=5`);
+      if (!res.ok) throw new Error(`Drive search failed (${res.status})`);
+      const data = await res.json();
+      return (data.files && data.files[0]) ? data.files[0].id : '';
+    }
+
+    async function downloadDrivePayload(fileId) {
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Drive download failed (${res.status})`);
+      return await res.json();
+    }
+
+    function buildSyncPayload() {
+      const cleanEntries = allEntries.map(e => {
+        const copy = { ...e };
+        delete copy.id;
+        return copy;
+      });
+      return {
+        app: 'Starlit Library BL Tracker',
+        schemaVersion: 2,
+        updatedAt: new Date().toISOString(),
+        entries: cleanEntries,
+        tombstones
+      };
+    }
+
+    async function uploadDrivePayload(payload, existingFileId) {
+      if (existingFileId) {
+        const res = await driveFetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=media&fields=id,modifiedTime`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }
+        );
+        if (res.status === 404) {
+          // File was removed from Drive; recreate below
+          driveFileId = '';
+          localStorage.removeItem(DRIVE_FILE_ID_KEY);
+          return uploadDrivePayload(payload, '');
+        }
+        if (!res.ok) throw new Error(`Drive update failed (${res.status})`);
+        return await res.json();
+      } else {
+        const boundary = '-------starlit_boundary_' + Date.now();
+        const metadata = {
+          name: DRIVE_FILE_NAME,
+          mimeType: 'application/json',
+          description: 'Starlit Library BL Reading Tracker Sync Data'
+        };
+        const body =
+          `--${boundary}\r\n` +
+          `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+          `${JSON.stringify(metadata)}\r\n` +
+          `--${boundary}\r\n` +
+          `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+          `${JSON.stringify(payload)}\r\n` +
+          `--${boundary}--`;
+        const res = await driveFetch(
+          `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+            body
+          }
+        );
+        if (!res.ok) throw new Error(`Drive create failed (${res.status})`);
+        const created = await res.json();
+        driveFileId = created.id;
+        localStorage.setItem(DRIVE_FILE_ID_KEY, driveFileId);
+        return created;
+      }
+    }
+
+    async function syncWithDrive({ silent = false } = {}) {
+      if (isReadOnly) return;
+      if (!driveAccessToken || Date.now() >= driveTokenExpiry) {
+        if (!silent) connectGoogleDrive();
+        return;
+      }
+      if (driveSyncInFlight) {
+        drivePushPending = true;
+        return;
+      }
+
+      driveSyncInFlight = true;
+      updateSyncUI('syncing');
+      try {
+        if (!driveFileId) {
+          driveFileId = await findDriveFileId();
+          if (driveFileId) localStorage.setItem(DRIVE_FILE_ID_KEY, driveFileId);
+        }
+
+        let remotePayload = null;
+        if (driveFileId) {
+          remotePayload = await downloadDrivePayload(driveFileId);
+          if (!remotePayload) {
+            driveFileId = '';
+            localStorage.removeItem(DRIVE_FILE_ID_KEY);
+          }
+        }
+
+        if (remotePayload && Array.isArray(remotePayload.entries)) {
+          const merged = mergeLibraries(allEntries, tombstones, remotePayload.entries, remotePayload.tombstones);
+          tombstones = merged.tombstones;
+          saveTombstones();
+          await replaceAllInStorage(merged.entries);
+          refreshAllViews();
+        }
+
+        await uploadDrivePayload(buildSyncPayload(), driveFileId);
+        localStorage.setItem(DRIVE_LAST_SYNC_KEY, new Date().toISOString());
+        updateSyncUI('synced');
+        if (!silent) showToast('Synced with Google Drive!', '☁️');
+      } catch (err) {
+        console.error('Drive sync error:', err);
+        if (err.message === 'AUTH_EXPIRED') {
+          if (!silent) showToast('Drive session expired—click Connect to reconnect.', '⚠️');
+        } else {
+          updateSyncUI('error');
+          if (!silent) showToast('Drive sync failed (local copy is safe).', '⚠️');
+        }
+      } finally {
+        driveSyncInFlight = false;
+        if (drivePushPending) {
+          drivePushPending = false;
+          scheduleDrivePush();
+        }
+      }
+    }
+
+    function manualSyncWithDrive() {
+      syncWithDrive({ silent: false });
+    }
+
+    function scheduleDrivePush() {
+      if (isReadOnly || !driveAutoSync || !driveAccessToken || Date.now() >= driveTokenExpiry) return;
+      clearTimeout(drivePushTimer);
+      drivePushTimer = setTimeout(() => {
+        syncWithDrive({ silent: true });
+      }, 1500);
+    }
+
+    // =========================================
+    // 5. LIBRARY VIEW, FILTERING & SORTING
     // =========================================
     function populateFilterDropdowns() {
       const typeSel = document.getElementById('filter-type');
@@ -1112,7 +1749,7 @@
       container.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-purple-700/60 mr-1 shrink-0">Tropes:</span>` +
         topTags.map(([tag]) => {
           const active = activeTagFilter === tag;
-          return `<button onclick="setTagFilter('${escapeHTML(tag).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition whitespace-nowrap ${active ? 'bg-fuchsia-500 text-white border-fuchsia-500' : 'bg-white/60 text-purple-800 border-white/80 hover:bg-white'}">#${escapeHTML(tag)}</button>`;
+          return `<button data-tag="${escapeHTML(tag)}" onclick="setTagFilter(this.dataset.tag)" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition whitespace-nowrap ${active ? 'bg-fuchsia-500 text-white border-fuchsia-500' : 'bg-white/60 text-purple-800 border-white/80 hover:bg-white'}">#${escapeHTML(tag)}</button>`;
         }).join('');
     }
 
@@ -1193,18 +1830,41 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
+        if (allEntries.length === 0) {
+          document.getElementById('library-empty-title').textContent = 'Your Starlit Library is empty';
+          document.getElementById('library-empty-desc').textContent = isReadOnly
+            ? 'No titles were included in this shared snapshot.'
+            : 'Add your first BL manhwa, manhua, manga, or novel, or connect Google Drive to sync your saved list.';
+          document.getElementById('empty-reset-btn').classList.add('hidden');
+        } else {
+          document.getElementById('library-empty-title').textContent = 'No stories match your filters';
+          document.getElementById('library-empty-desc').textContent = 'Try clearing your search or filters.';
+          document.getElementById('empty-reset-btn').classList.remove('hidden');
+        }
         empty.classList.remove('hidden');
         return;
       }
 
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(entry => {
+        const sid = sanitizeSyncId(entry.syncId);
         const st = STATUS_STYLES[entry.readingStatus] || STATUS_STYLES['Reading'];
         const topTags = (entry.tags || []).slice(0, 3);
         const ratingDisplay = entry.rating ? `${Number(entry.rating).toFixed(1)}/10` : '—';
 
+        const cardActionButtons = isReadOnly ? '' : `
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="confirmQuickDelete(event, '${sid}')" title="Delete entry" aria-label="Delete ${escapeHTML(entry.title)}" class="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-600 text-xs flex items-center justify-center border border-rose-100 transition active:scale-95">
+              🗑️
+            </button>
+            <button type="button" onclick="incrementChapter(event, '${sid}')" class="px-3 py-1 rounded-xl bg-white/85 hover:bg-purple-600 hover:text-white text-purple-900 text-xs font-extrabold border border-white shadow-sm transition active:scale-95">
+              +1 Ch
+            </button>
+          </div>
+        `;
+
         return `
-          <article onclick="openEntryModal(${entry.id})" class="book-card glass rounded-3xl overflow-hidden flex flex-col cursor-pointer group">
+          <article onclick="handleCardClick('${sid}')" class="book-card glass rounded-3xl overflow-hidden flex flex-col cursor-pointer group">
             <div class="relative h-52 w-full overflow-hidden">
               ${renderCoverMarkup(entry)}
               <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
@@ -1237,9 +1897,7 @@
                 <div class="text-xs font-bold text-purple-900">
                   Ch. <span class="text-sm text-fuchsia-700">${entry.chapterProgress || 0}</span>
                 </div>
-                <button type="button" onclick="incrementChapter(event, ${entry.id})" class="px-3 py-1 rounded-xl bg-white/85 hover:bg-purple-600 hover:text-white text-purple-900 text-xs font-extrabold border border-white shadow-sm transition active:scale-95">
-                  +1 Ch
-                </button>
+                ${cardActionButtons}
               </div>
             </div>
           </article>
@@ -1247,18 +1905,87 @@
       }).join('');
     }
 
-    async function incrementChapter(event, id) {
+    function handleCardClick(syncId) {
+      if (isReadOnly) openDetailModal(syncId);
+      else openEntryModal(syncId);
+    }
+
+    async function incrementChapter(event, syncId) {
       event.stopPropagation();
-      const entry = allEntries.find(e => e.id === id);
+      if (isReadOnly) return;
+      const entry = allEntries.find(e => e.syncId === syncId);
       if (!entry) return;
       entry.chapterProgress = (Number(entry.chapterProgress) || 0) + 1;
-      await db.entries.put(entry);
+      entry.updatedAt = Date.now();
+      delete entry.isSample;
+      await upsertEntryInStorage(entry);
       renderLibrary();
+      scheduleDrivePush();
       showToast(`${entry.title} → Ch. ${entry.chapterProgress}`, '📖');
     }
 
+    function confirmQuickDelete(event, syncId) {
+      event.stopPropagation();
+      if (isReadOnly) return;
+      const entry = allEntries.find(e => e.syncId === syncId);
+      if (!entry) return;
+      openConfirmModal(
+        'Delete Story?',
+        `Remove "${entry.title}" from your library? This cannot be undone.`,
+        async () => {
+          await deleteBySyncIdsInStorage([syncId]);
+          refreshAllViews();
+          showToast(`Deleted "${entry.title}".`, '🗑️');
+        }
+      );
+    }
+
     // =========================================
-    // 5. TOP 10 RANKINGS (NEW FEATURE)
+    // 6. READ-ONLY DETAIL MODAL
+    // =========================================
+    function openDetailModal(syncId) {
+      const entry = allEntries.find(e => e.syncId === syncId);
+      if (!entry) return;
+      const st = STATUS_STYLES[entry.readingStatus] || STATUS_STYLES['Reading'];
+      document.getElementById('detail-modal-body').innerHTML = `
+        <div class="flex gap-4 items-start">
+          <div class="w-24 h-36 rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-md">
+            ${renderCoverMarkup(entry, 'w-full h-full', true)}
+          </div>
+          <div class="space-y-2 flex-1 min-w-0">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-xl text-[11px] font-bold border ${st.bg} ${st.text} ${st.border}">${st.emoji} ${escapeHTML(entry.readingStatus)}</span>
+              <span class="px-2.5 py-0.5 rounded-xl text-[11px] font-bold bg-white/80 text-purple-900 border border-white">${escapeHTML(entry.workStatus || '')}</span>
+            </div>
+            <h3 class="font-serif italic text-xl font-bold text-purple-950 leading-snug">${escapeHTML(entry.title)}</h3>
+            <div class="text-xs font-bold text-purple-800/80">
+              ${escapeHTML(entry.type || '')}${entry.origin ? ' • ' + escapeHTML(entry.origin) : ''}
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-extrabold text-purple-950 pt-1">
+              <span>Ch. ${entry.chapterProgress || 0}</span>
+              <span>★ ${entry.rating ? Number(entry.rating).toFixed(1) : '—'}/10</span>
+              ${entry.finishDate ? `<span>Finished: ${escapeHTML(entry.finishDate)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        ${(entry.tags && entry.tags.length) ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${entry.tags.map(t => `<span class="px-2.5 py-1 rounded-xl bg-purple-100/90 text-purple-900 text-xs font-bold border border-purple-200">#${escapeHTML(t)}</span>`).join('')}
+          </div>
+        ` : ''}
+        ${entry.review ? `
+          <div class="bg-white/60 rounded-2xl p-4 border border-white text-sm text-purple-950/90 whitespace-pre-line leading-relaxed">${escapeHTML(entry.review)}</div>
+        ` : `<p class="text-xs italic text-purple-700/60">No review notes written.</p>`}
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // =========================================
+    // 7. TOP 10 RANKINGS
     // =========================================
     const NOVEL_KEYWORDS = [
       'novel', 'novels', 'danmei', 'korean webnovel', 'korean webnovels',
@@ -1271,9 +1998,7 @@
       if (category === 'Manhua') return t.includes('manhua');
       if (category === 'Manhwa') return t.includes('manhwa');
       if (category === 'Manga') return t.includes('manga');
-      if (category === 'BL Novels') {
-        return NOVEL_KEYWORDS.some(kw => t.includes(kw));
-      }
+      if (category === 'BL Novels') return NOVEL_KEYWORDS.some(kw => t.includes(kw));
       return false;
     }
 
@@ -1283,7 +2008,6 @@
     }
 
     function renderRankings() {
-      // Update active category tab styling
       document.querySelectorAll('.rank-cat-btn').forEach(btn => {
         const active = btn.dataset.rankCat === activeRankingCategory;
         btn.className = active
@@ -1316,7 +2040,6 @@
 
       emptyEl.classList.add('hidden');
 
-      // Top 3 Podium Cards
       const top3 = ranked.slice(0, 3);
       const medals = [
         { rank: 1, label: '#1', bg: 'from-amber-200 via-yellow-100 to-amber-300', ring: 'border-amber-300', text: 'text-amber-900', icon: '🪐', order: 'md:order-2 md:-translate-y-3' },
@@ -1326,9 +2049,9 @@
 
       podiumEl.innerHTML = top3.map((entry, idx) => {
         const m = medals[idx];
+        const sid = sanitizeSyncId(entry.syncId);
         return `
-          <article onclick="openEntryModal(${entry.id})" class="book-card glass-strong rounded-[2rem] p-5 cursor-pointer relative overflow-hidden flex flex-col justify-between ${m.order}">
-            <!-- Medallion Badge -->
+          <article onclick="handleCardClick('${sid}')" class="book-card glass-strong rounded-[2rem] p-5 cursor-pointer relative overflow-hidden flex flex-col justify-between ${m.order}">
             <div class="flex items-center justify-between mb-3">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r ${m.bg} ${m.text} border ${m.ring} text-xs font-extrabold shadow-sm">
                 <span>${m.icon}</span> RANK ${m.label}
@@ -1338,7 +2061,6 @@
               </span>
             </div>
 
-            <!-- Cover + Title -->
             <div class="flex gap-3.5 items-center mb-3">
               <div class="w-20 h-28 rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-md">
                 ${renderCoverMarkup(entry, 'w-full h-full', true)}
@@ -1352,19 +2074,18 @@
               </div>
             </div>
 
-            <!-- Review Snippet -->
             ${entry.review ? `<p class="text-xs text-purple-900/80 italic bg-white/50 rounded-2xl p-3 border border-white/80 line-clamp-2">“${escapeHTML(entry.review)}”</p>` : ''}
           </article>
         `;
       }).join('');
 
-      // Ranks #4 - #10 Rows
       const rest = ranked.slice(3);
       listEl.innerHTML = rest.map((entry, idx) => {
         const rankNum = idx + 4;
         const pct = Math.min(100, Math.round((Number(entry.rating) / 10) * 100));
+        const sid = sanitizeSyncId(entry.syncId);
         return `
-          <div onclick="openEntryModal(${entry.id})" class="glass hover:bg-white/75 rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer transition">
+          <div onclick="handleCardClick('${sid}')" class="glass hover:bg-white/75 rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer transition">
             <div class="w-9 h-9 rounded-xl bg-white/75 border border-white flex items-center justify-center font-serif italic font-bold text-base text-purple-900 shrink-0 shadow-sm">
               #${rankNum}
             </div>
@@ -1393,11 +2114,11 @@
     }
 
     // =========================================
-    // 6. ADD / EDIT ENTRY MODAL
+    // 8. ADD / EDIT ENTRY MODAL
     // =========================================
     function renderTagSuggestions() {
       document.getElementById('tag-suggestions').innerHTML = SUGGESTED_TROPES.map(tag => `
-        <button type="button" onclick="addTag('${tag}')" class="px-2.5 py-1 rounded-xl bg-white/60 hover:bg-white text-[11px] font-semibold text-purple-800 border border-white/80 transition">+ ${tag}</button>
+        <button type="button" data-tag="${escapeHTML(tag)}" onclick="addTag(this.dataset.tag)" class="px-2.5 py-1 rounded-xl bg-white/60 hover:bg-white text-[11px] font-semibold text-purple-800 border border-white/80 transition">+ ${escapeHTML(tag)}</button>
       `).join('');
     }
 
@@ -1410,13 +2131,13 @@
       container.innerHTML = modalTags.map(t => `
         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200">
           #${escapeHTML(t)}
-          <button type="button" onclick="removeTag('${escapeHTML(t).replace(/'/g, "\\'")}')" class="hover:text-rose-600 ml-0.5">✕</button>
+          <button type="button" data-tag="${escapeHTML(t)}" onclick="removeTag(this.dataset.tag)" class="hover:text-rose-600 ml-0.5">✕</button>
         </span>
       `).join('');
     }
 
     function addTag(raw) {
-      raw.split(',').forEach(part => {
+      String(raw || '').split(',').forEach(part => {
         const clean = part.trim();
         if (clean && !modalTags.includes(clean)) modalTags.push(clean);
       });
@@ -1441,15 +2162,17 @@
       renderModalTags();
     }
 
-    function openEntryModal(id = null) {
+    function openEntryModal(syncId = null) {
+      if (isReadOnly) return;
       document.getElementById('entry-form').reset();
       const deleteBtn = document.getElementById('delete-entry-btn');
 
-      if (id !== null && id !== undefined) {
-        const entry = allEntries.find(e => e.id === Number(id));
+      if (syncId) {
+        const entry = allEntries.find(e => e.syncId === syncId);
         if (!entry) return;
         document.getElementById('modal-title').textContent = 'Edit Story';
-        document.getElementById('entry-id').value = entry.id;
+        document.getElementById('entry-id').value = entry.id !== undefined ? entry.id : '';
+        document.getElementById('entry-sync-id').value = entry.syncId;
         document.getElementById('entry-title').value = entry.title || '';
         document.getElementById('entry-origin').value = entry.origin || '';
         document.getElementById('entry-type').value = entry.type || '';
@@ -1466,6 +2189,7 @@
       } else {
         document.getElementById('modal-title').textContent = 'Add New Title';
         document.getElementById('entry-id').value = '';
+        document.getElementById('entry-sync-id').value = '';
         currentCoverData = '';
         document.getElementById('entry-cover-url').value = '';
         modalTags = [];
@@ -1482,7 +2206,7 @@
     function updateCoverPreview(src) {
       currentCoverData = src || '';
       const box = document.getElementById('cover-preview-box');
-      if (currentCoverData) {
+      if (isSafeImageSrc(currentCoverData)) {
         box.innerHTML = `<img src="${escapeHTML(currentCoverData)}" class="w-full h-full object-cover" alt="Cover preview" />`;
       } else {
         box.innerHTML = `<span class="text-2xl">🪐</span>`;
@@ -1521,60 +2245,72 @@
 
     async function saveEntry(event) {
       event.preventDefault();
-      const rawId = document.getElementById('entry-id').value;
-      const isEdit = rawId !== '';
-      const existing = isEdit ? allEntries.find(e => e.id === Number(rawId)) : null;
+      if (isReadOnly) return;
+
+      // Capture any un-submitted trope text left in the input box
+      const pendingTagInput = document.getElementById('tag-input');
+      if (pendingTagInput.value.trim()) {
+        addTag(pendingTagInput.value);
+        pendingTagInput.value = '';
+      }
+
+      const rawSyncId = document.getElementById('entry-sync-id').value;
+      const isEdit = rawSyncId !== '';
+      const existing = isEdit ? allEntries.find(e => e.syncId === rawSyncId) : null;
 
       const urlField = document.getElementById('entry-cover-url').value.trim();
       const finalCover = urlField || currentCoverData;
 
       const entry = {
+        syncId: isEdit ? rawSyncId : genSyncId(),
         title: document.getElementById('entry-title').value.trim(),
-        cover: finalCover,
+        cover: isSafeImageSrc(finalCover) ? finalCover : '',
         origin: document.getElementById('entry-origin').value.trim().toUpperCase(),
         type: document.getElementById('entry-type').value.trim() || 'Manhwa',
         workStatus: document.getElementById('entry-work-status').value,
         readingStatus: document.getElementById('entry-reading-status').value,
         chapterProgress: Math.max(0, parseInt(document.getElementById('entry-chapters').value, 10) || 0),
         finishDate: document.getElementById('entry-finish-date').value,
-        rating: parseFloat(document.getElementById('entry-rating').value) || 0,
+        rating: Math.min(10, Math.max(0, parseFloat(document.getElementById('entry-rating').value) || 0)),
         tags: [...modalTags],
         review: document.getElementById('entry-review').value.trim(),
-        createdAt: existing ? existing.createdAt : Date.now()
+        createdAt: existing ? existing.createdAt : Date.now(),
+        updatedAt: Date.now()
       };
+      if (existing && existing.id !== undefined) entry.id = existing.id;
 
-      if (isEdit) {
-        entry.id = Number(rawId);
-        await db.entries.put(entry);
-      } else {
-        await db.entries.add(entry);
+      // Clear any previous tombstone if re-saved
+      if (tombstones[entry.syncId]) {
+        delete tombstones[entry.syncId];
+        saveTombstones();
       }
 
-      allEntries = await db.entries.toArray();
+      await upsertEntryInStorage(entry);
       closeEntryModal();
       refreshAllViews();
+      scheduleDrivePush();
       showToast(isEdit ? 'Story updated!' : 'Added to Starlit Library!', '⭐');
     }
 
     function confirmDeleteCurrentEntry() {
-      const id = Number(document.getElementById('entry-id').value);
-      const entry = allEntries.find(e => e.id === id);
+      if (isReadOnly) return;
+      const syncId = document.getElementById('entry-sync-id').value;
+      const entry = allEntries.find(e => e.syncId === syncId);
       if (!entry) return;
       openConfirmModal(
         'Delete Story?',
         `Remove "${entry.title}" from your library? This cannot be undone.`,
         async () => {
-          await db.entries.delete(id);
-          allEntries = await db.entries.toArray();
+          await deleteBySyncIdsInStorage([syncId]);
           closeEntryModal();
           refreshAllViews();
-          showToast('Story removed.', '🗑️');
+          showToast(`Deleted "${entry.title}".`, '🗑️');
         }
       );
     }
 
     // =========================================
-    // 7. STATS DASHBOARD
+    // 9. STATS DASHBOARD
     // =========================================
     function getAvailableYears() {
       const years = new Set(['2026', '2025']);
@@ -1632,7 +2368,6 @@
         </div>
       `).join('');
 
-      // Status bars
       const statuses = ['Completed', 'Reading', 'Marinating', 'Paused', 'Dropped'];
       document.getElementById('chart-status').innerHTML = statuses.map(s => {
         const count = list.filter(e => e.readingStatus === s).length;
@@ -1651,7 +2386,6 @@
         `;
       }).join('');
 
-      // Type Donut & Origin List
       const typeCounts = {}, originCounts = {};
       list.forEach(e => {
         typeCounts[e.type || 'Other'] = (typeCounts[e.type || 'Other'] || 0) + 1;
@@ -1698,7 +2432,6 @@
           `).join('')
         : `<p class="text-xs text-purple-700/60 italic">No origin data yet.</p>`;
 
-      // Tropes
       const tropeCounts = {};
       list.forEach(e => (e.tags || []).forEach(t => { tropeCounts[t] = (tropeCounts[t] || 0) + 1; }));
       const topTropes = Object.entries(tropeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1718,7 +2451,6 @@
           `).join('')
         : `<p class="text-xs text-purple-700/60 italic">Add tropes to see your leaderboard.</p>`;
 
-      // Monthly Completions
       const monthCounts = Array(12).fill(0);
       list.forEach(e => {
         if (e.finishDate && e.finishDate.length >= 7) {
@@ -1737,7 +2469,7 @@
     }
 
     // =========================================
-    // 8. SPOTIFY-STYLE YEARLY WRAPPED PLAYER
+    // 10. SPOTIFY-STYLE YEARLY WRAPPED PLAYER
     // =========================================
     function computeWrappedData(year) {
       const yearList = year === 'All'
@@ -1862,7 +2594,6 @@
 
       let html = '';
       if (wrappedSlideIndex === 0) {
-        // Slide 1: Big Reveal
         html = `
           <div class="text-center space-y-5">
             <div class="text-4xl animate-slide-in">🪐 🌙 ⭐</div>
@@ -1878,7 +2609,6 @@
           </div>
         `;
       } else if (wrappedSlideIndex === 1) {
-        // Slide 2: Peak Reading Month
         const maxM = Math.max(...d.monthCounts, 1);
         html = `
           <div class="text-center space-y-5">
@@ -1900,7 +2630,6 @@
           </div>
         `;
       } else if (wrappedSlideIndex === 2) {
-        // Slide 3: Format & Origin Split
         html = `
           <div class="text-center space-y-4">
             <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Format & Origin Split</p>
@@ -1920,13 +2649,12 @@
           </div>
         `;
       } else if (wrappedSlideIndex === 3) {
-        // Slide 4: Top Tropes of the Year
         html = `
           <div class="text-center space-y-5">
             <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Your Signature Taste</p>
             <h3 class="font-serif italic text-3xl font-bold text-purple-950 animate-slide-in delay-1">Top Tropes of ${escapeHTML(d.yearLabel)}</h3>
             <div class="space-y-2.5 animate-slide-in delay-2">
-              ${(d.topTropes.length ? d.topTropes : [['Slow Burn', 1]]).map(([t, c], i) => `
+              ${(d.topTropes.length ? d.topTropes : [['Slow Burn', 0]]).map(([t, c], i) => `
                 <div class="glass-strong rounded-2xl py-3 px-4 font-bold text-sm text-purple-950 flex items-center justify-between">
                   <span>#${escapeHTML(t)}</span>
                   <span class="text-xs text-fuchsia-600 font-extrabold">TOP ${i + 1} (${c})</span>
@@ -1936,7 +2664,6 @@
           </div>
         `;
       } else if (wrappedSlideIndex === 4) {
-        // Slide 5: Hall of Fame
         const top1 = d.hallOfFame[0];
         html = `
           <div class="space-y-4">
@@ -1966,7 +2693,6 @@
           </div>
         `;
       } else if (wrappedSlideIndex === 5) {
-        // Slide 6: Shelf Reality Check
         html = `
           <div class="text-center space-y-4">
             <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Shelf Reality Check</p>
@@ -1990,7 +2716,6 @@
           </div>
         `;
       } else {
-        // Slide 7: Downloadable 9:16 Summary Poster
         const top1 = d.hallOfFame[0];
         html = `
           <div class="flex flex-col items-center space-y-3">
@@ -2061,32 +2786,77 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (document.getElementById('wrapped-overlay').classList.contains('hidden')) return;
-      if (e.key === 'ArrowRight') nextWrappedSlide();
-      if (e.key === 'ArrowLeft') prevWrappedSlide();
-      if (e.key === 'Escape') closeWrapped();
+      if (e.key === 'Escape') {
+        if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirmModal();
+        else if (!document.getElementById('wrapped-overlay').classList.contains('hidden')) closeWrapped();
+        else if (!document.getElementById('entry-modal').classList.contains('hidden')) closeEntryModal();
+        else if (!document.getElementById('backup-modal').classList.contains('hidden')) closeBackupModal();
+        else if (!document.getElementById('detail-modal').classList.contains('hidden')) closeDetailModal();
+        return;
+      }
+      if (!document.getElementById('wrapped-overlay').classList.contains('hidden')) {
+        if (e.key === 'ArrowRight') nextWrappedSlide();
+        if (e.key === 'ArrowLeft') prevWrappedSlide();
+      }
     });
 
     // =========================================
-    // 9. BACKUP MODAL: EXPORT, IMPORT & CLEAR
+    // 11. BACKUP, SHARE & BULK CLEANUP
     // =========================================
-    function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
-    function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
+    function openBackupModal() {
+      if (isReadOnly) return;
+      updateSampleIndicators();
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
 
-    function exportJSON() {
-      const payload = {
-        app: 'Starlit Library BL Tracker',
-        exportedAt: new Date().toISOString(),
-        entries: allEntries
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function downloadJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `starlit-library-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Backup JSON downloaded!', '💾');
+    }
+
+    function exportJSON() {
+      downloadJsonFile(buildSyncPayload(), `starlit-library-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Full backup JSON downloaded!', '💾');
+    }
+
+    function exportReadOnlySnapshot() {
+      const snapshot = {
+        app: 'Starlit Library BL Tracker',
+        exportedAt: new Date().toISOString(),
+        readOnly: true,
+        entries: allEntries.map(e => {
+          const copy = { ...e };
+          delete copy.id;
+          return copy;
+        })
+      };
+      downloadJsonFile(snapshot, 'library.json');
+      showToast('Exported library.json! Upload it to your GitHub repo root.', '📤');
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById('share-view-url-input');
+      input.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(() => {
+          showToast('Read-only link copied!', '📋');
+        }).catch(() => {
+          document.execCommand('copy');
+          showToast('Read-only link copied!', '📋');
+        });
+      } else {
+        document.execCommand('copy');
+        showToast('Read-only link copied!', '📋');
+      }
     }
 
     function importJSON(event) {
@@ -2098,18 +2868,25 @@
           const parsed = JSON.parse(e.target.result);
           const list = Array.isArray(parsed) ? parsed : parsed.entries;
           if (!Array.isArray(list)) throw new Error('Invalid format');
+
+          let count = 0;
+          const now = Date.now();
           for (const item of list) {
-            if (item && item.title) {
-              const copy = { ...item };
-              delete copy.id; // Let Dexie auto-increment cleanly
-              await db.entries.add(copy);
-            }
+            if (!item || !item.title) continue;
+            const entry = normalizeEntry(item);
+            entry.updatedAt = now;
+            delete entry.id;
+            if (tombstones[entry.syncId]) delete tombstones[entry.syncId];
+            await upsertEntryInStorage(entry);
+            count++;
           }
-          allEntries = await db.entries.toArray();
+          saveTombstones();
           closeBackupModal();
           refreshAllViews();
-          showToast(`Imported ${list.length} stories!`, '⭐');
+          scheduleDrivePush();
+          showToast(`Imported ${count} ${count === 1 ? 'story' : 'stories'}!`, '⭐');
         } catch (err) {
+          console.error('Import error:', err);
           showToast('Invalid JSON backup file.', '⚠️');
         }
         event.target.value = '';
@@ -2117,14 +2894,34 @@
       reader.readAsText(file);
     }
 
+    function confirmDeleteSampleEntries() {
+      if (isReadOnly) return;
+      const samples = allEntries.filter(isUntouchedSample);
+      if (samples.length === 0) {
+        showToast('No sample entries left to delete!', '✨');
+        return;
+      }
+      openConfirmModal(
+        `Delete ${samples.length} Sample Entries?`,
+        'Removes only the untouched pre-loaded demo titles. Any story you added or edited stays safe.',
+        async () => {
+          await deleteBySyncIdsInStorage(samples.map(s => s.syncId));
+          closeBackupModal();
+          refreshAllViews();
+          showToast(`Deleted ${samples.length} sample entries.`, '🧹');
+        }
+      );
+    }
+
     function confirmClearLibrary() {
+      if (isReadOnly) return;
       openConfirmModal(
         'Clear Entire Library?',
-        'This will delete all stories currently saved on this device. Export a JSON backup first if you want to keep them.',
+        'This deletes all stories saved on this device (and syncs the deletion to Google Drive if connected). Export a JSON backup first if needed.',
         async () => {
-          await db.entries.clear();
-          localStorage.setItem('starlit_library_seeded', 'true');
-          allEntries = [];
+          const allIds = allEntries.map(e => e.syncId);
+          await deleteBySyncIdsInStorage(allIds);
+          localStorage.setItem(SEEDED_KEY, 'true');
           closeBackupModal();
           refreshAllViews();
           showToast('Library cleared.', '🧹');
