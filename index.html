@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#e9d8fd" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Starlit Library — BL Reading Tracker & Wrapped</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Dexie.js for Offline IndexedDB Storage -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/4.4.7/dexie.min.js"></script>
+
+  <!-- modern-screenshot for saving Wrapped Poster as PNG -->
+  <script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================
+       DREAMY CELESTIAL GLASSMORPHISM THEME
+       ========================================= */
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-bg-strong: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --glass-shadow: 0 12px 36px -8px rgba(155, 130, 195, 0.22), 0 4px 12px -2px rgba(255, 182, 213, 0.14);
+      --text-main: #382c4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #fff5fa 0%, #e9d8fd 30%, #ffdce8 64%, #d6eeff 100%);
+      background-size: 260% 260%;
+      animation: meshDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes meshDrift {
+      0% { background-position: 0% 20%; }
+      50% { background-position: 100% 60%; }
+      100% { background-position: 20% 100%; }
+    }
+
+    /* Floating Celestial Orbs & Stars */
+    .celestial-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: 0.55;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 { width: 380px; height: 380px; background: #d8b4fe; top: -80px; left: -60px; }
+    .orb-2 { width: 340px; height: 340px; background: #fbcfe8; bottom: 8%; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 300px; height: 300px; background: #bae6fd; top: 42%; left: 45%; animation-delay: -10s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(34px, -26px) scale(1.1); }
+    }
+
+    .celestial-float {
+      position: absolute;
+      opacity: 0.65;
+      animation: twinkleFloat 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkleFloat {
+      0% { opacity: 0.35; transform: translateY(0px) rotate(-4deg) scale(0.92); }
+      100% { opacity: 0.85; transform: translateY(-10px) rotate(6deg) scale(1.06); }
+    }
+
+    /* Frosted Glass Utility Classes */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 16px 44px -10px rgba(139, 108, 185, 0.26);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      transition: all 0.2s ease;
+    }
+
+    .glass-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.94);
+      border-color: #c084fc;
+      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.2);
+    }
+
+    .btn-dreamy {
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+      color: white;
+      box-shadow: 0 8px 20px -4px rgba(192, 132, 252, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-dreamy:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -4px rgba(244, 114, 182, 0.45);
+      filter: brightness(1.03);
+    }
+
+    .btn-dreamy:active {
+      transform: scale(0.97);
+    }
+
+    /* Card Hover Lift */
+    .book-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .book-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -12px rgba(155, 120, 210, 0.32);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.55); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Wrapped Story Entrance Animations */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(22px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-slide-in {
+      animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.22s; opacity: 0; }
+    .delay-3 { animation-delay: 0.35s; opacity: 0; }
+
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffffff, #fbcfe8);
+      border-radius: 9999px;
+      transition: width 0.1s linear;
+    }
+
+    .modal-backdrop {
+      background: rgba(56, 44, 77, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-200 selection:text-purple-900">
+
+  <!-- Animated Ambient Celestial Background Layer -->
+  <div class="celestial-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Subtle Floating Celestial SVGs (5-pointed stars & ringed planet) -->
+    <svg class="celestial-float w-6 h-6 text-white" style="top:13%; left:14%; animation-delay:0s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 16.3 6.3 19.8l1.5-6.6-5.1-4.4 6.7-.6L12 2z"/>
+    </svg>
+    <svg class="celestial-float w-8 h-8 text-purple-300/80" style="top:22%; right:12%; animation-delay:1.2s;" viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="8" fill="currentColor" opacity="0.7"/>
+      <ellipse cx="20" cy="20" rx="16" ry="5" transform="rotate(-22 20 20)" stroke="white" stroke-width="2"/>
+    </svg>
+    <svg class="celestial-float w-4 h-4 text-white" style="bottom:26%; left:10%; animation-delay:2.1s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 16.3 6.3 19.8l1.5-6.6-5.1-4.4 6.7-.6L12 2z"/>
+    </svg>
+    <svg class="celestial-float w-5 h-5 text-pink-200" style="top:56%; right:20%; animation-delay:0.8s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.5 14.5A6.5 6.5 0 0 1 9.5 6.5c0-.9.2-1.8.5-2.6A7.5 7.5 0 1 0 20.1 14c-.8.3-1.7.5-2.6.5z"/>
+    </svg>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- =========================================
+         TOP FROSTED HEADER (Desktop & Mobile)
+         ========================================= -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
+      <div class="max-w-7xl mx-auto glass rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Brand with Custom Celestial Planet + Crescent Moon + 5-Pointed Stars SVG Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('library')">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-300 via-pink-200 to-sky-200 flex items-center justify-center shadow-md border border-white/80 shrink-0">
+            <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Starlit Library Logo">
+              <defs>
+                <linearGradient id="planetGrad" x1="12" y1="14" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#c084fc"/>
+                  <stop offset="0.55" stop-color="#f472b6"/>
+                  <stop offset="1" stop-color="#93c5fd"/>
+                </linearGradient>
+                <linearGradient id="ringGrad" x1="6" y1="28" x2="42" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fef08a"/>
+                  <stop offset="0.5" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#fbcfe8"/>
+                </linearGradient>
+              </defs>
+              <!-- Crescent Moon top-right -->
+              <path d="M36.5 9.5a5 5 0 0 1-5.6-5.6 5.8 5.8 0 1 0 5.6 5.6z" fill="#fef08a" stroke="#ffffff" stroke-width="0.9"/>
+              <!-- Tiny 5-pointed star top-left -->
+              <path d="M11 8l1.1 2.4 2.6.3-2 1.8.6 2.6L11 13.8l-2.3 1.3.6-2.6-2-1.8 2.6-.3L11 8z" fill="#ffffff"/>
+              <!-- Tiny 5-pointed star bottom-right -->
+              <path d="M37 33l.9 1.9 2.1.2-1.6 1.4.5 2.1L37 37.5l-1.9 1.1.5-2.1-1.6-1.4 2.1-.2L37 33z" fill="#fef08a"/>
+              <!-- Ringed Saturn-style Planet -->
+              <circle cx="23" cy="26" r="9.5" fill="url(#planetGrad)" stroke="#ffffff" stroke-width="1.2"/>
+              <ellipse cx="23" cy="26" rx="17" ry="5.2" transform="rotate(-20 23 26)" stroke="url(#ringGrad)" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif italic font-bold text-xl sm:text-2xl leading-none text-purple-950 tracking-tight">Starlit Library</h1>
+            <p class="text-[11px] font-semibold text-purple-700/75 tracking-wide uppercase mt-0.5">BL Tracker • Top 10 • Wrapped</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation (4 Main Tabs) -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-white/45 p-1.5 rounded-2xl border border-white/75">
+          <button onclick="switchTab('library')" data-nav="library" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">Library</button>
+          <button onclick="switchTab('rankings')" data-nav="rankings" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">🏆 Top 10</button>
+          <button onclick="switchTab('stats')" data-nav="stats" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">Stats</button>
+          <button onclick="switchTab('wrapped')" data-nav="wrapped" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all">🌙 Wrapped</button>
+        </nav>
+
+        <!-- Right Controls: Backup Modal Trigger + Add Title -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openBackupModal()" title="Backup & Settings" class="glass-input w-10 h-10 rounded-2xl flex items-center justify-center text-purple-900 hover:bg-white transition" aria-label="Backup and Settings">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </button>
+          <button onclick="openEntryModal()" class="btn-dreamy px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-1.5">
+            <span class="text-base leading-none">+</span>
+            <span class="hidden sm:inline">Add Title</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================
+         MAIN CONTENT VIEWS
+         ========================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+
+      <!-- ==================== TAB 1: LIBRARY ==================== -->
+      <section id="view-library" class="tab-view space-y-5">
+
+        <!-- Search, Filters & Sort Glass Panel -->
+        <div class="glass rounded-3xl p-4 sm:p-5 space-y-4">
+          <!-- Row 1: Search + Sort -->
+          <div class="flex flex-col lg:flex-row gap-3">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
+              <input id="search-input" type="text" placeholder="Search titles, tropes, origin, type, or review..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm text-purple-950 placeholder-purple-400" oninput="renderLibrary()" />
+            </div>
+
+            <!-- Sort Dropdown -->
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="sort-by" class="text-xs font-bold uppercase tracking-wider text-purple-700/70 hidden sm:inline">Sort:</label>
+              <select id="sort-by" onchange="renderLibrary()" class="glass-input px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-900 cursor-pointer flex-1 sm:flex-none">
+                <option value="recent">Recently Added</option>
+                <option value="title-asc">Title (A–Z)</option>
+                <option value="title-desc">Title (Z–A)</option>
+                <option value="finish-desc">Finish Date (Newest)</option>
+                <option value="finish-asc">Finish Date (Oldest)</option>
+                <option value="rating-desc">Rating (High–Low)</option>
+                <option value="rating-asc">Rating (Low–High)</option>
+                <option value="chapters-desc">Chapter Progress (High–Low)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Reading Status Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="status-filter-pills"></div>
+
+          <!-- Row 3: Secondary Filters -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1 border-t border-white/50">
+            <select id="filter-type" onchange="renderLibrary()" class="glass-input px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-900">
+              <option value="All">All Types</option>
+            </select>
+            <select id="filter-origin" onchange="renderLibrary()" class="glass-input px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-900">
+              <option value="All">All Origins</option>
+            </select>
+            <select id="filter-work-status" onchange="renderLibrary()" class="glass-input px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-900">
+              <option value="All">All Work Status</option>
+              <option value="Completed">Work: Completed</option>
+              <option value="In-progress">Work: In-progress</option>
+            </select>
+
+            <div id="active-tag-chip" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-200/80 text-purple-900 text-xs font-bold border border-white">
+              <span>Trope: <strong id="active-tag-name"></strong></span>
+              <button onclick="clearTagFilter()" class="hover:text-pink-600 ml-1">✕</button>
+            </div>
+
+            <span id="library-count" class="ml-auto text-xs font-semibold text-purple-700/75">0 titles</span>
+          </div>
+
+          <!-- Row 4: Quick Clickable Trope Chips -->
+          <div id="popular-tags-row" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+
+        <!-- Library Cover Grid -->
+        <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="library-empty" class="hidden glass rounded-3xl p-12 text-center space-y-3">
+          <div class="text-4xl">🪐</div>
+          <h3 class="font-serif italic text-2xl font-bold text-purple-950">No stories match your filters</h3>
+          <p class="text-sm text-purple-800/75 max-w-md mx-auto">Try clearing your search or filters, or add a new BL manhwa, manhua, manga, or novel to your Starlit Library.</p>
+          <button onclick="resetFilters()" class="mt-2 px-5 py-2.5 rounded-2xl bg-white/80 hover:bg-white text-purple-900 font-bold text-sm border border-white shadow-sm transition">Reset Filters</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TOP 10 RANKINGS ==================== -->
+      <section id="view-rankings" class="tab-view hidden space-y-6">
+        <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-purple-700/80 mb-1">
+              <span>🪐</span> Celestial Hall of Fame
+            </div>
+            <h2 class="font-serif italic text-2xl sm:text-3xl font-bold text-purple-950">Top 10 Rankings</h2>
+            <p class="text-xs sm:text-sm text-purple-800/75 mt-0.5">Automatically ranked by your rating (/10), with finish date and chapter progress as tie-breakers.</p>
+          </div>
+
+          <!-- 4 Category Tabs -->
+          <div class="flex flex-wrap gap-2 bg-white/45 p-1.5 rounded-2xl border border-white/80">
+            <button onclick="setRankingCategory('Manhua')" data-rank-cat="Manhua" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Manhua</button>
+            <button onclick="setRankingCategory('Manhwa')" data-rank-cat="Manhwa" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Manhwa</button>
+            <button onclick="setRankingCategory('Manga')" data-rank-cat="Manga" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Manga</button>
+            <button onclick="setRankingCategory('BL Novels')" data-rank-cat="BL Novels" class="rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">BL Novels</button>
+          </div>
+        </div>
+
+        <!-- Podium (#1, #2, #3) -->
+        <div id="rankings-podium" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end"></div>
+
+        <!-- Ranks #4 - #10 -->
+        <div id="rankings-list" class="space-y-3"></div>
+
+        <!-- Empty State -->
+        <div id="rankings-empty" class="hidden glass rounded-3xl p-12 text-center space-y-3">
+          <div class="text-4xl">🌙</div>
+          <h3 class="font-serif italic text-2xl font-bold text-purple-950">No rated entries in <span id="rankings-empty-cat"></span> yet</h3>
+          <p class="text-sm text-purple-800/75 max-w-md mx-auto">Add a story in this category and give it a rating out of 10 to see it climb your celestial Top 10 podium.</p>
+          <button onclick="openEntryModal()" class="btn-dreamy mt-2 px-6 py-2.5 rounded-2xl text-sm font-bold">+ Add Rated Title</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: STATS DASHBOARD ==================== -->
+      <section id="view-stats" class="tab-view hidden space-y-6">
+        <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif italic text-2xl sm:text-3xl font-bold text-purple-950">Reading Statistics</h2>
+            <p class="text-xs sm:text-sm text-purple-800/75 mt-0.5">Your habits, favorite formats, and top tropes at a glance.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="stats-year-select" class="text-xs font-bold uppercase tracking-wider text-purple-700/70">Period:</label>
+            <select id="stats-year-select" onchange="renderStats()" class="glass-input px-4 py-2 rounded-2xl text-sm font-bold text-purple-950 cursor-pointer">
+              <option value="All">All Time</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="stats-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <h3 class="font-serif italic text-xl font-bold text-purple-950">Reading Status Breakdown</h3>
+            <div id="chart-status" class="space-y-3"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <h3 class="font-serif italic text-xl font-bold text-purple-950">Type & Origin Split</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div id="chart-type-donut" class="flex flex-col items-center"></div>
+              <div id="chart-origin-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <h3 class="font-serif italic text-xl font-bold text-purple-950">Top Tropes & Tags</h3>
+            <div id="chart-tropes" class="space-y-2.5"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif italic text-xl font-bold text-purple-950">Monthly Completions</h3>
+              <span class="text-xs font-semibold text-purple-700/70">By Finish Date</span>
+            </div>
+            <div id="chart-monthly" class="h-48 flex items-end justify-between gap-1.5 pt-6 px-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: YEARLY WRAPPED LAUNCHER ==================== -->
+      <section id="view-wrapped" class="tab-view hidden">
+        <div class="max-w-2xl mx-auto glass-strong rounded-[2rem] p-8 sm:p-10 text-center space-y-6 relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-white text-xs font-bold text-purple-800 shadow-sm">
+            <span>🌙</span> Spotify-Style Interactive Story
+          </div>
+
+          <h2 class="font-serif italic text-4xl sm:text-5xl font-bold text-purple-950 leading-tight">
+            Your Starlit Yearly Wrapped
+          </h2>
+          <p class="text-sm sm:text-base text-purple-800/80 max-w-md mx-auto">
+            Relive your favorite BL stories, peak binge month, top tropes, hall of fame ratings, and download a dreamy 9:16 summary poster.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <select id="wrapped-year-select" class="glass-input px-5 py-3.5 rounded-2xl text-base font-bold text-purple-950 w-full sm:w-44 text-center cursor-pointer">
+              <option value="2026">2026</option>
+            </select>
+            <button onclick="launchWrapped()" class="btn-dreamy px-8 py-3.5 rounded-2xl text-base font-bold w-full sm:w-auto flex items-center justify-center gap-2">
+              <span>Launch Wrapped</span>
+              <span>🪐</span>
+            </button>
+          </div>
+
+          <div class="pt-4 grid grid-cols-3 gap-3 text-xs text-purple-800/75 font-medium">
+            <div class="bg-white/50 rounded-2xl p-3 border border-white/75">
+              <div class="text-lg mb-1">📖</div>
+              7 Animated Slides
+            </div>
+            <div class="bg-white/50 rounded-2xl p-3 border border-white/75">
+              <div class="text-lg mb-1">👆</div>
+              Tap or Arrow Keys
+            </div>
+            <div class="bg-white/50 rounded-2xl p-3 border border-white/75">
+              <div class="text-lg mb-1">🖼️</div>
+              Save PNG Poster
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+         MOBILE FLOATING BOTTOM NAV (4 Main Tabs)
+         ========================================= -->
+    <nav class="md:hidden fixed bottom-3 left-3 right-3 z-30 glass-strong rounded-3xl px-2 py-2 flex items-center justify-around">
+      <button onclick="switchTab('library')" data-nav="library" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition">
+        <span class="text-lg leading-none">📚</span>
+        <span>Library</span>
+      </button>
+      <button onclick="switchTab('rankings')" data-nav="rankings" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition">
+        <span class="text-lg leading-none">🏆</span>
+        <span>Top 10</span>
+      </button>
+      <button onclick="switchTab('stats')" data-nav="stats" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition">
+        <span class="text-lg leading-none">📊</span>
+        <span>Stats</span>
+      </button>
+      <button onclick="switchTab('wrapped')" data-nav="wrapped" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold transition">
+        <span class="text-lg leading-none">🌙</span>
+        <span>Wrapped</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================
+       ADD / EDIT ENTRY MODAL
+       ========================================= -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-strong rounded-[2rem] w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-5 relative my-auto">
+      <div class="flex items-center justify-between border-b border-white/70 pb-3">
+        <h2 id="modal-title" class="font-serif italic text-2xl font-bold text-purple-950">Add New Title</h2>
+        <button onclick="closeEntryModal()" class="w-9 h-9 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-800 font-bold">✕</button>
+      </div>
+
+      <form id="entry-form" onsubmit="saveEntry(event)" class="space-y-4">
+        <input type="hidden" id="entry-id" />
+
+        <!-- Cover Preview + Local Upload -->
+        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start bg-white/45 p-4 rounded-2xl border border-white/75">
+          <div id="cover-preview-box" class="w-24 h-32 rounded-2xl overflow-hidden shrink-0 shadow-md border border-white flex items-center justify-center bg-gradient-to-br from-purple-200 via-pink-200 to-sky-200">
+            <span class="text-2xl">🪐</span>
+          </div>
+          <div class="flex-1 w-full space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80">Cover Image (Offline Upload or URL)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm transition">
+                📷 Upload Image
+                <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
+              </label>
+              <button type="button" onclick="clearCover()" class="px-3 py-2 rounded-xl bg-white/55 hover:bg-white/85 text-purple-700 text-xs font-semibold border border-white/75">Clear</button>
+            </div>
+            <input id="entry-cover-url" type="text" placeholder="Or paste an image URL..." oninput="updateCoverPreview(this.value)" class="glass-input w-full px-3 py-2 rounded-xl text-xs text-purple-950" />
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Title *</label>
+          <input id="entry-title" type="text" required placeholder="e.g., Heaven Official's Blessing" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm font-semibold text-purple-950" />
+        </div>
+
+        <!-- Origin & Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Origin</label>
+            <input id="entry-origin" list="origin-options" placeholder="KR, CN, JP, TH..." class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-purple-950" />
+            <datalist id="origin-options">
+              <option value="KR"></option>
+              <option value="CN"></option>
+              <option value="JP"></option>
+              <option value="TH"></option>
+              <option value="TW"></option>
+              <option value="EN"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Type (Editable)</label>
+            <input id="entry-type" list="type-options" placeholder="Manhwa, Manhua, Manga, Danmei..." class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-purple-950" />
+            <datalist id="type-options">
+              <option value="Manhwa"></option>
+              <option value="Manhua"></option>
+              <option value="Manga"></option>
+              <option value="Danmei"></option>
+              <option value="Korean Webnovel"></option>
+              <option value="Webnovel"></option>
+              <option value="Novel"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Work Status & Reading Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Work Status</label>
+            <select id="entry-work-status" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-950">
+              <option value="Completed">Completed</option>
+              <option value="In-progress">In-progress</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Reading Status</label>
+            <select id="entry-reading-status" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-950">
+              <option value="Reading">Reading</option>
+              <option value="Completed">Completed</option>
+              <option value="Marinating">Marinating</option>
+              <option value="Paused">Paused</option>
+              <option value="Dropped">Dropped</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chapter Progress, Finish Date, Rating -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Chapter Progress</label>
+            <input id="entry-chapters" type="number" min="0" step="1" value="0" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-950" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Finish Date</label>
+            <input id="entry-finish-date" type="date" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-purple-950" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Rating (0–10)</label>
+            <input id="entry-rating" type="number" min="0" max="10" step="0.1" placeholder="e.g., 9.5" class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-purple-950" />
+          </div>
+        </div>
+
+        <!-- Tropes / Tags -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80">Tropes & Tags</label>
+          <div id="modal-tags-container" class="flex flex-wrap gap-1.5 min-h-[30px]"></div>
+          <div class="flex gap-2">
+            <input id="tag-input" type="text" placeholder="Type tropes (comma-separated or press Enter)..." class="glass-input flex-1 px-3.5 py-2 rounded-xl text-xs text-purple-950" onkeydown="handleTagKeydown(event)" />
+            <button type="button" onclick="addTagFromInput()" class="px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white text-purple-900 text-xs font-bold border border-white">Add</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1" id="tag-suggestions"></div>
+        </div>
+
+        <!-- Review -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-purple-800/80 mb-1">Review / Notes</label>
+          <textarea id="entry-review" rows="3" placeholder="Your favorite moments, quotes, or thoughts..." class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm text-purple-950 resize-none"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between pt-3 border-t border-white/70">
+          <button type="button" id="delete-entry-btn" onclick="confirmDeleteCurrentEntry()" class="hidden px-4 py-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-sm font-bold transition">
+            Delete
+          </button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeEntryModal()" class="px-5 py-2.5 rounded-2xl bg-white/65 hover:bg-white text-purple-900 text-sm font-bold border border-white">Cancel</button>
+            <button type="submit" class="btn-dreamy px-6 py-2.5 rounded-2xl text-sm font-bold">Save Story</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================
+       BACKUP & SETTINGS MODAL
+       ========================================= -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-strong rounded-[2rem] max-w-lg w-full p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-white/70 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <h2 class="font-serif italic text-2xl font-bold text-purple-950">Backup & Settings</h2>
+        </div>
+        <button onclick="closeBackupModal()" class="w-9 h-9 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-800 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-purple-800/80">
+        Your library is saved offline in IndexedDB via Dexie.js. Export a JSON file to back up to Google Drive or transfer between your laptop and Android.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="exportJSON()" class="btn-dreamy py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+          <span>⬇️</span> Export JSON
+        </button>
+        <label class="cursor-pointer py-3 px-4 rounded-2xl bg-white/80 hover:bg-white text-purple-900 font-bold text-sm text-center border border-white shadow-sm transition flex items-center justify-center gap-2">
+          <span>⬆️</span> Import JSON
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-white/70 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-rose-900">Clear All / Reset</div>
+          <div class="text-[11px] text-purple-800/70">Remove all entries to start fresh.</div>
+        </div>
+        <button onclick="confirmClearLibrary()" class="px-4 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs border border-rose-200 transition">
+          Clear Library
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       CUSTOM CONFIRMATION MODAL
+       ========================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="text-3xl">🌙</div>
+      <h3 id="confirm-title" class="font-serif italic text-xl font-bold text-purple-950">Are you sure?</h3>
+      <p id="confirm-message" class="text-sm text-purple-800/80"></p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-2xl bg-white/70 hover:bg-white text-purple-900 text-sm font-bold border border-white">Cancel</button>
+        <button id="confirm-action-btn" class="px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold shadow-md">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       SPOTIFY-STYLE YEARLY WRAPPED OVERLAY
+       ========================================= -->
+  <div id="wrapped-overlay" class="fixed inset-0 z-[70] hidden flex flex-col items-center justify-center p-3 sm:p-6" style="background: linear-gradient(145deg, #271747 0%, #482769 48%, #7b3e6e 100%);">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-purple-400/30 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-pink-400/30 blur-3xl"></div>
+    </div>
+
+    <!-- Story Card Frame -->
+    <div class="relative z-10 w-full max-w-[430px] h-[90vh] max-h-[820px] rounded-[2.2rem] overflow-hidden shadow-2xl border border-white/30 flex flex-col" style="background: linear-gradient(160deg, #f3e8ff 0%, #fce7f3 50%, #e0f2fe 100%);">
+
+      <!-- Top Segmented Progress Bars -->
+      <div id="wrapped-progress-bars" class="relative z-30 flex gap-1.5 px-4 pt-4 pb-2"></div>
+
+      <!-- Top Controls -->
+      <div class="relative z-30 flex items-center justify-between px-4 pb-2">
+        <span id="wrapped-badge-year" class="px-3 py-1 rounded-full bg-white/70 backdrop-blur-md text-xs font-extrabold text-purple-900 border border-white">2026 WRAPPED</span>
+        <div class="flex items-center gap-2">
+          <button id="wrapped-play-btn" onclick="toggleWrappedAutoplay()" class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-900 text-xs font-bold border border-white" title="Play / Pause">⏸</button>
+          <button onclick="closeWrapped()" class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-purple-900 text-xs font-bold border border-white" title="Close">✕</button>
+        </div>
+      </div>
+
+      <!-- Tap Left / Tap Right Navigation Zones -->
+      <div class="absolute inset-y-20 left-0 w-1/4 z-20 cursor-pointer" onclick="prevWrappedSlide()" aria-label="Previous slide"></div>
+      <div class="absolute inset-y-20 right-0 w-1/4 z-20 cursor-pointer" onclick="nextWrappedSlide()" aria-label="Next slide"></div>
+
+      <!-- Slide Content Container -->
+      <div id="wrapped-slide-content" class="relative z-10 flex-1 px-5 pb-4 flex flex-col justify-center overflow-y-auto no-scrollbar"></div>
+
+      <!-- Bottom Prev / Next Controls -->
+      <div class="relative z-30 flex items-center justify-between px-5 pb-4 pt-2">
+        <button onclick="prevWrappedSlide()" class="px-4 py-2 rounded-2xl bg-white/70 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm">← Prev</button>
+        <span id="wrapped-slide-counter" class="text-xs font-bold text-purple-900/70">1 / 7</span>
+        <button onclick="nextWrappedSlide()" class="px-4 py-2 rounded-2xl bg-white/70 hover:bg-white text-purple-900 text-xs font-bold border border-white shadow-sm">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 right-4 z-[80] hidden glass-strong px-4 py-3 rounded-2xl text-sm font-bold text-purple-950 shadow-lg flex items-center gap-2">
+    <span id="toast-icon">⭐</span>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <!-- =========================================
+       APPLICATION JAVASCRIPT
+       ========================================= -->
+  <script>
+    // =========================================
+    // 1. DEXIE.JS OFFLINE DATABASE SETUP
+    // =========================================
+    const db = new Dexie('StarlitLibraryDB');
+    db.version(1).stores({
+      entries: '++id, title, origin, type, workStatus, readingStatus, finishDate, rating, createdAt'
+    });
+
+    // App State
+    let allEntries = [];
+    let currentTab = 'library';
+    let activeStatusFilter = 'All';
+    let activeTagFilter = '';
+    let activeRankingCategory = 'Manhwa';
+    let modalTags = [];
+    let currentCoverData = '';
+    let confirmCallback = null;
+
+    // Wrapped State
+    let wrappedYear = '2026';
+    let wrappedSlideIndex = 0;
+    const WRAPPED_TOTAL_SLIDES = 7;
+    let wrappedAutoplay = true;
+    let wrappedTimer = null;
+    let wrappedProgress = 0;
+
+    const STATUS_OPTIONS = ['All', 'Reading', 'Completed', 'Marinating', 'Paused', 'Dropped'];
+    const SUGGESTED_TROPES = [
+      'Slow Burn', 'Enemies to Lovers', 'Transmigration', 'Fluff', 'Angst',
+      'Found Family', 'Older Bottom', 'Historical', 'Fantasy', 'Second Chance',
+      'Devoted Top', 'Hurt/Comfort', 'Showbiz', 'Omegaverse'
+    ];
+
+    const STATUS_STYLES = {
+      'Completed':  { bg: 'bg-emerald-100/90', text: 'text-emerald-800', border: 'border-emerald-200', bar: '#6ee7b7', emoji: '⭐' },
+      'Reading':    { bg: 'bg-orange-100/90',  text: 'text-orange-800',  border: 'border-orange-200',  bar: '#fdba74', emoji: '📖' },
+      'Marinating': { bg: 'bg-purple-100/90',  text: 'text-purple-800',  border: 'border-purple-200',  bar: '#c4b5fd', emoji: '🫧' },
+      'Paused':     { bg: 'bg-sky-100/90',     text: 'text-sky-800',     border: 'border-sky-200',     bar: '#7dd3fc', emoji: '☁️' },
+      'Dropped':    { bg: 'bg-rose-100/90',    text: 'text-rose-800',    border: 'border-rose-200',    bar: '#fda4af', emoji: '🥀' }
+    };
+
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // 10 Realistic Sample BL Entries across Manhwa, Manhua, Manga, Danmei, Korean Webnovel, Novel
+    const SAMPLE_ENTRIES = [
+      {
+        title: "Heaven Official's Blessing",
+        cover: '',
+        origin: 'CN',
+        type: 'Danmei',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 244,
+        finishDate: '2026-02-14',
+        rating: 10,
+        tags: ['Slow Burn', 'Devoted Top', 'Fantasy', 'Angst'],
+        review: 'Eight hundred years of devotion and not a single dull chapter. Hua Cheng set the bar impossibly high.',
+        createdAt: Date.now() - 86400000 * 90
+      },
+      {
+        title: 'Semantic Error',
+        cover: '',
+        origin: 'KR',
+        type: 'Manhwa',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 96,
+        finishDate: '2026-04-19',
+        rating: 9.7,
+        tags: ['Enemies to Lovers', 'Fluff', 'Slow Burn'],
+        review: 'Peak banter between Sangwoo and Jaeyoung. Crisp art style and hilarious campus tension.',
+        createdAt: Date.now() - 86400000 * 80
+      },
+      {
+        title: 'Little Mushroom',
+        cover: '',
+        origin: 'CN',
+        type: 'Novel',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 84,
+        finishDate: '2026-08-22',
+        rating: 9.6,
+        tags: ['Angst', 'Slow Burn', 'Hurt/Comfort', 'Found Family'],
+        review: 'Hauntingly beautiful sci-fi tale about a tiny mushroom searching for his spore at the end of the world.',
+        createdAt: Date.now() - 86400000 * 70
+      },
+      {
+        title: 'Passion',
+        cover: '',
+        origin: 'KR',
+        type: 'Korean Webnovel',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 162,
+        finishDate: '2026-08-05',
+        rating: 9.4,
+        tags: ['Enemies to Lovers', 'Angst', 'Slow Burn'],
+        review: 'Intense psychological dynamics and unforgettable character chemistry from start to finish.',
+        createdAt: Date.now() - 86400000 * 60
+      },
+      {
+        title: 'Here U Are',
+        cover: '',
+        origin: 'CN',
+        type: 'Manhua',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 140,
+        finishDate: '2026-05-11',
+        rating: 9.5,
+        tags: ['Fluff', 'Older Bottom', 'Found Family'],
+        review: 'Warm campus vibes and gentle emotional growth. YuYang and Li Huan are pure comfort.',
+        createdAt: Date.now() - 86400000 * 50
+      },
+      {
+        title: '19 Days',
+        cover: '',
+        origin: 'CN',
+        type: 'Manhua',
+        workStatus: 'In-progress',
+        readingStatus: 'Marinating',
+        chapterProgress: 445,
+        finishDate: '',
+        rating: 9.2,
+        tags: ['Fluff', 'Found Family', 'Slow Burn'],
+        review: 'Chaotic friendship and tender slow-burn moments. Letting chapters pile up so I can binge!',
+        createdAt: Date.now() - 86400000 * 42
+      },
+      {
+        title: 'Given',
+        cover: '',
+        origin: 'JP',
+        type: 'Manga',
+        workStatus: 'Completed',
+        readingStatus: 'Completed',
+        chapterProgress: 51,
+        finishDate: '2026-06-18',
+        rating: 9.8,
+        tags: ['Hurt/Comfort', 'Angst', 'Found Family'],
+        review: 'Music, grief, and healing woven together so delicately. Made me cry in the best way.',
+        createdAt: Date.now() - 86400000 * 35
+      },
+      {
+        title: 'Sasaki and Miyano',
+        cover: '',
+        origin: 'JP',
+        type: 'Manga',
+        workStatus: 'In-progress',
+        readingStatus: 'Reading',
+        chapterProgress: 58,
+        finishDate: '',
+        rating: 9.1,
+        tags: ['Fluff', 'Slow Burn'],
+        review: 'Wholesome, respectful, and endlessly cute. The ultimate palate cleanser after heavy angst.',
+        createdAt: Date.now() - 86400000 * 28
+      },
+      {
+        title: 'Lost in the Cloud',
+        cover: '',
+        origin: 'KR',
+        type: 'Manhwa',
+        workStatus: 'In-progress',
+        readingStatus: 'Marinating',
+        chapterProgress: 118,
+        finishDate: '',
+        rating: 9.3,
+        tags: ['Angst', 'Enemies to Lovers', 'Slow Burn'],
+        review: 'Stunning emotional storytelling. Marinating so I can read the finale in one sitting.',
+        createdAt: Date.now() - 86400000 * 18
+      },
+      {
+        title: 'Painter of the Night',
+        cover: '',
+        origin: 'KR',
+        type: 'Manhwa',
+        workStatus: 'Completed',
+        readingStatus: 'Dropped',
+        chapterProgress: 42,
+        finishDate: '',
+        rating: 7.4,
+        tags: ['Historical', 'Angst'],
+        review: 'Gorgeous historical artwork, though the early pacing was a bit too intense for my current mood.',
+        createdAt: Date.now() - 86400000 * 10
+      }
+    ];
+
+    // =========================================
+    // 2. BOOTSTRAP & NAVIGATION
+    // =========================================
+    async function bootstrap() {
+      try {
+        allEntries = await db.entries.toArray();
+        if (allEntries.length === 0 && !localStorage.getItem('starlit_library_seeded')) {
+          await db.entries.bulkAdd(SAMPLE_ENTRIES);
+          localStorage.setItem('starlit_library_seeded', 'true');
+          allEntries = await db.entries.toArray();
+        }
+        renderTagSuggestions();
+        refreshAllViews();
+        switchTab('library');
+      } catch (err) {
+        console.error('Dexie init error:', err);
+        showToast('Offline storage could not load.', '⚠️');
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-purple-950 shadow-sm transition-all'
+          : 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-purple-800/75 hover:text-purple-950 hover:bg-white/50 transition-all';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-bold bg-purple-100/90 text-purple-950 shadow-sm transition'
+          : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-2xl text-[11px] font-semibold text-purple-800/70 transition';
+      });
+
+      if (tab === 'rankings') renderRankings();
+      if (tab === 'stats') renderStats();
+      if (tab === 'wrapped') populateYearSelectors();
+    }
+
+    function refreshAllViews() {
+      populateFilterDropdowns();
+      populateYearSelectors();
+      renderStatusPills();
+      renderPopularTags();
+      renderLibrary();
+      if (currentTab === 'rankings') renderRankings();
+      if (currentTab === 'stats') renderStats();
+    }
+
+    // =========================================
+    // 3. UTILITIES & CELESTIAL FALLBACK COVER
+    // =========================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPastelGradient(seedStr) {
+      const palettes = [
+        'from-purple-200 via-pink-200 to-rose-200',
+        'from-sky-200 via-indigo-200 to-purple-200',
+        'from-rose-200 via-orange-100 to-amber-200',
+        'from-teal-100 via-sky-200 to-purple-200',
+        'from-fuchsia-200 via-purple-200 to-sky-200'
+      ];
+      let hash = 0;
+      for (let i = 0; i < (seedStr || '').length; i++) {
+        hash = seedStr.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return palettes[Math.abs(hash) % palettes.length];
+    }
+
+    function renderCoverMarkup(entry, sizeClasses = 'w-full h-full', compact = false) {
+      const fallback = `
+        <div class="${sizeClasses} bg-gradient-to-br ${getPastelGradient(entry.title)} flex flex-col items-center justify-center p-3 text-center relative overflow-hidden">
+          <svg class="${compact ? 'w-6 h-6' : 'w-10 h-10'} mb-1 text-purple-800/55" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="7" fill="currentColor" opacity="0.45"/>
+            <ellipse cx="20" cy="20" rx="15" ry="4.5" transform="rotate(-20 20 20)" stroke="white" stroke-width="2"/>
+            <path d="M32 7l.8 1.8 2 .2-1.5 1.3.4 1.9L32 11.2l-1.7 1 .4-1.9-1.5-1.3 2-.2L32 7z" fill="white"/>
+          </svg>
+          ${compact ? '' : `<span class="font-serif italic text-sm font-bold text-purple-950/80 line-clamp-2 leading-snug px-1">${escapeHTML(entry.title)}</span>`}
+        </div>`;
+
+      if (entry.cover) {
+        return `<img src="${escapeHTML(entry.cover)}" alt="${escapeHTML(entry.title)}" class="${sizeClasses} object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div style="display:none;" class="${sizeClasses} bg-gradient-to-br ${getPastelGradient(entry.title)} flex flex-col items-center justify-center p-2 text-center">
+                  <span class="text-xl">🪐</span>
+                </div>`;
+      }
+      return fallback;
+    }
+
+    function showToast(msg, icon = '⭐') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-action-btn').onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    // =========================================
+    // 4. LIBRARY VIEW, FILTERING & SORTING
+    // =========================================
+    function populateFilterDropdowns() {
+      const typeSel = document.getElementById('filter-type');
+      const originSel = document.getElementById('filter-origin');
+      const prevType = typeSel.value;
+      const prevOrigin = originSel.value;
+
+      const types = [...new Set(allEntries.map(e => e.type).filter(Boolean))].sort();
+      const origins = [...new Set(allEntries.map(e => e.origin).filter(Boolean))].sort();
+
+      typeSel.innerHTML = `<option value="All">All Types</option>` +
+        types.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+      originSel.innerHTML = `<option value="All">All Origins</option>` +
+        origins.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+
+      if (types.includes(prevType)) typeSel.value = prevType;
+      if (origins.includes(prevOrigin)) originSel.value = prevOrigin;
+    }
+
+    function renderStatusPills() {
+      const container = document.getElementById('status-filter-pills');
+      container.innerHTML = STATUS_OPTIONS.map(status => {
+        const isActive = activeStatusFilter === status;
+        const count = status === 'All'
+          ? allEntries.length
+          : allEntries.filter(e => e.readingStatus === status).length;
+        const style = STATUS_STYLES[status];
+
+        const pillClass = isActive
+          ? 'bg-purple-900 text-white border-purple-900 shadow-md'
+          : (style ? `${style.bg} ${style.text} ${style.border} hover:brightness-95` : 'bg-white/75 text-purple-900 border-white hover:bg-white');
+
+        return `<button onclick="setStatusFilter('${status}')" class="px-3.5 py-1.5 rounded-2xl text-xs font-bold border transition whitespace-nowrap flex items-center gap-1.5 ${pillClass}">
+                  ${style ? `<span>${style.emoji}</span>` : ''}
+                  <span>${status}</span>
+                  <span class="opacity-70 text-[11px]">(${count})</span>
+                </button>`;
+      }).join('');
+    }
+
+    function renderPopularTags() {
+      const tagCounts = {};
+      allEntries.forEach(e => (e.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+      const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      const container = document.getElementById('popular-tags-row');
+      if (topTags.length === 0) { container.innerHTML = ''; return; }
+      container.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-purple-700/60 mr-1 shrink-0">Tropes:</span>` +
+        topTags.map(([tag]) => {
+          const active = activeTagFilter === tag;
+          return `<button onclick="setTagFilter('${escapeHTML(tag).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition whitespace-nowrap ${active ? 'bg-fuchsia-500 text-white border-fuchsia-500' : 'bg-white/60 text-purple-800 border-white/80 hover:bg-white'}">#${escapeHTML(tag)}</button>`;
+        }).join('');
+    }
+
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+      renderStatusPills();
+      renderLibrary();
+    }
+
+    function setTagFilter(tag) {
+      activeTagFilter = activeTagFilter === tag ? '' : tag;
+      const chip = document.getElementById('active-tag-chip');
+      if (activeTagFilter) {
+        document.getElementById('active-tag-name').textContent = activeTagFilter;
+        chip.classList.remove('hidden');
+        chip.classList.add('flex');
+      } else {
+        chip.classList.add('hidden');
+        chip.classList.remove('flex');
+      }
+      renderPopularTags();
+      renderLibrary();
+    }
+
+    function clearTagFilter() { setTagFilter(''); }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-type').value = 'All';
+      document.getElementById('filter-origin').value = 'All';
+      document.getElementById('filter-work-status').value = 'All';
+      activeStatusFilter = 'All';
+      activeTagFilter = '';
+      document.getElementById('active-tag-chip').classList.add('hidden');
+      renderStatusPills();
+      renderPopularTags();
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const originFilter = document.getElementById('filter-origin').value;
+      const workStatusFilter = document.getElementById('filter-work-status').value;
+      const sortBy = document.getElementById('sort-by').value;
+
+      let filtered = allEntries.filter(e => {
+        if (activeStatusFilter !== 'All' && e.readingStatus !== activeStatusFilter) return false;
+        if (typeFilter !== 'All' && e.type !== typeFilter) return false;
+        if (originFilter !== 'All' && e.origin !== originFilter) return false;
+        if (workStatusFilter !== 'All' && e.workStatus !== workStatusFilter) return false;
+        if (activeTagFilter && !(e.tags || []).includes(activeTagFilter)) return false;
+
+        if (query) {
+          const haystack = [e.title, e.origin, e.type, e.review, ...(e.tags || [])].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        switch (sortBy) {
+          case 'title-asc': return (a.title || '').localeCompare(b.title || '');
+          case 'title-desc': return (b.title || '').localeCompare(a.title || '');
+          case 'finish-desc': return (b.finishDate || '').localeCompare(a.finishDate || '');
+          case 'finish-asc': return (a.finishDate || '9999').localeCompare(b.finishDate || '9999');
+          case 'rating-desc': return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          case 'rating-asc': return (Number(a.rating) || 0) - (Number(b.rating) || 0);
+          case 'chapters-desc': return (Number(b.chapterProgress) || 0) - (Number(a.chapterProgress) || 0);
+          default: return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+      });
+
+      document.getElementById('library-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'title' : 'titles'}`;
+
+      const grid = document.getElementById('library-grid');
+      const empty = document.getElementById('library-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(entry => {
+        const st = STATUS_STYLES[entry.readingStatus] || STATUS_STYLES['Reading'];
+        const topTags = (entry.tags || []).slice(0, 3);
+        const ratingDisplay = entry.rating ? `${Number(entry.rating).toFixed(1)}/10` : '—';
+
+        return `
+          <article onclick="openEntryModal(${entry.id})" class="book-card glass rounded-3xl overflow-hidden flex flex-col cursor-pointer group">
+            <div class="relative h-52 w-full overflow-hidden">
+              ${renderCoverMarkup(entry)}
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border backdrop-blur-md shadow-sm ${st.bg} ${st.text} ${st.border}">
+                  ${st.emoji} ${escapeHTML(entry.readingStatus)}
+                </span>
+                <span class="px-2 py-1 rounded-xl text-[10px] font-bold bg-white/85 backdrop-blur-md text-purple-900 border border-white shadow-sm">
+                  ${escapeHTML(entry.workStatus || 'In-progress')}
+                </span>
+              </div>
+              <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-purple-950/75 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1 border border-white/25">
+                <span class="text-amber-300">★</span> ${ratingDisplay}
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-700/75 mb-1">
+                  <span>${escapeHTML(entry.type || 'Story')}</span>
+                  ${entry.origin ? `<span>•</span><span>${escapeHTML(entry.origin)}</span>` : ''}
+                </div>
+                <h3 class="font-bold text-base text-purple-950 leading-snug line-clamp-2 group-hover:text-fuchsia-700 transition">${escapeHTML(entry.title)}</h3>
+              </div>
+
+              <div class="flex flex-wrap gap-1">
+                ${topTags.map(t => `<span class="px-2 py-0.5 rounded-lg bg-white/70 border border-white text-[10px] font-semibold text-purple-800">#${escapeHTML(t)}</span>`).join('')}
+              </div>
+
+              <div class="pt-2.5 border-t border-white/60 flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-purple-900">
+                  Ch. <span class="text-sm text-fuchsia-700">${entry.chapterProgress || 0}</span>
+                </div>
+                <button type="button" onclick="incrementChapter(event, ${entry.id})" class="px-3 py-1 rounded-xl bg-white/85 hover:bg-purple-600 hover:text-white text-purple-900 text-xs font-extrabold border border-white shadow-sm transition active:scale-95">
+                  +1 Ch
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function incrementChapter(event, id) {
+      event.stopPropagation();
+      const entry = allEntries.find(e => e.id === id);
+      if (!entry) return;
+      entry.chapterProgress = (Number(entry.chapterProgress) || 0) + 1;
+      await db.entries.put(entry);
+      renderLibrary();
+      showToast(`${entry.title} → Ch. ${entry.chapterProgress}`, '📖');
+    }
+
+    // =========================================
+    // 5. TOP 10 RANKINGS (NEW FEATURE)
+    // =========================================
+    const NOVEL_KEYWORDS = [
+      'novel', 'novels', 'danmei', 'korean webnovel', 'korean webnovels',
+      'webnovel', 'webnovels', 'bl novel', 'light novel'
+    ];
+
+    function matchesRankingCategory(entry, category) {
+      const t = (entry.type || '').toLowerCase().trim();
+      if (!t) return false;
+      if (category === 'Manhua') return t.includes('manhua');
+      if (category === 'Manhwa') return t.includes('manhwa');
+      if (category === 'Manga') return t.includes('manga');
+      if (category === 'BL Novels') {
+        return NOVEL_KEYWORDS.some(kw => t.includes(kw));
+      }
+      return false;
+    }
+
+    function setRankingCategory(cat) {
+      activeRankingCategory = cat;
+      renderRankings();
+    }
+
+    function renderRankings() {
+      // Update active category tab styling
+      document.querySelectorAll('.rank-cat-btn').forEach(btn => {
+        const active = btn.dataset.rankCat === activeRankingCategory;
+        btn.className = active
+          ? 'rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold btn-dreamy transition'
+          : 'rank-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-purple-900/75 hover:bg-white/70 transition';
+      });
+
+      const ranked = allEntries
+        .filter(e => Number(e.rating) > 0 && matchesRankingCategory(e, activeRankingCategory))
+        .sort((a, b) => {
+          const rDiff = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          if (rDiff !== 0) return rDiff;
+          const dDiff = (b.finishDate || '').localeCompare(a.finishDate || '');
+          if (dDiff !== 0) return dDiff;
+          return (Number(b.chapterProgress) || 0) - (Number(a.chapterProgress) || 0);
+        })
+        .slice(0, 10);
+
+      const podiumEl = document.getElementById('rankings-podium');
+      const listEl = document.getElementById('rankings-list');
+      const emptyEl = document.getElementById('rankings-empty');
+
+      if (ranked.length === 0) {
+        podiumEl.innerHTML = '';
+        listEl.innerHTML = '';
+        document.getElementById('rankings-empty-cat').textContent = activeRankingCategory;
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      // Top 3 Podium Cards
+      const top3 = ranked.slice(0, 3);
+      const medals = [
+        { rank: 1, label: '#1', bg: 'from-amber-200 via-yellow-100 to-amber-300', ring: 'border-amber-300', text: 'text-amber-900', icon: '🪐', order: 'md:order-2 md:-translate-y-3' },
+        { rank: 2, label: '#2', bg: 'from-slate-200 via-white to-sky-200', ring: 'border-slate-300', text: 'text-slate-800', icon: '🌙', order: 'md:order-1' },
+        { rank: 3, label: '#3', bg: 'from-rose-200 via-pink-100 to-orange-200', ring: 'border-rose-300', text: 'text-rose-900', icon: '⭐', order: 'md:order-3' }
+      ];
+
+      podiumEl.innerHTML = top3.map((entry, idx) => {
+        const m = medals[idx];
+        return `
+          <article onclick="openEntryModal(${entry.id})" class="book-card glass-strong rounded-[2rem] p-5 cursor-pointer relative overflow-hidden flex flex-col justify-between ${m.order}">
+            <!-- Medallion Badge -->
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r ${m.bg} ${m.text} border ${m.ring} text-xs font-extrabold shadow-sm">
+                <span>${m.icon}</span> RANK ${m.label}
+              </span>
+              <span class="px-2.5 py-1 rounded-xl bg-purple-950/80 text-white text-xs font-extrabold flex items-center gap-1">
+                <span class="text-amber-300">★</span> ${Number(entry.rating).toFixed(1)}/10
+              </span>
+            </div>
+
+            <!-- Cover + Title -->
+            <div class="flex gap-3.5 items-center mb-3">
+              <div class="w-20 h-28 rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-md">
+                ${renderCoverMarkup(entry, 'w-full h-full', true)}
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-lg bg-white/75 border border-white text-[10px] font-bold uppercase tracking-wider text-purple-800">
+                  ${escapeHTML(entry.type)}${entry.origin ? ' • ' + escapeHTML(entry.origin) : ''}
+                </span>
+                <h3 class="font-serif italic font-bold text-lg text-purple-950 leading-snug line-clamp-2">${escapeHTML(entry.title)}</h3>
+                <div class="text-[11px] font-semibold text-purple-700/80">Ch. ${entry.chapterProgress || 0}</div>
+              </div>
+            </div>
+
+            <!-- Review Snippet -->
+            ${entry.review ? `<p class="text-xs text-purple-900/80 italic bg-white/50 rounded-2xl p-3 border border-white/80 line-clamp-2">“${escapeHTML(entry.review)}”</p>` : ''}
+          </article>
+        `;
+      }).join('');
+
+      // Ranks #4 - #10 Rows
+      const rest = ranked.slice(3);
+      listEl.innerHTML = rest.map((entry, idx) => {
+        const rankNum = idx + 4;
+        const pct = Math.min(100, Math.round((Number(entry.rating) / 10) * 100));
+        return `
+          <div onclick="openEntryModal(${entry.id})" class="glass hover:bg-white/75 rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer transition">
+            <div class="w-9 h-9 rounded-xl bg-white/75 border border-white flex items-center justify-center font-serif italic font-bold text-base text-purple-900 shrink-0 shadow-sm">
+              #${rankNum}
+            </div>
+            <div class="w-11 h-14 rounded-xl overflow-hidden shrink-0 border border-white shadow-sm">
+              ${renderCoverMarkup(entry, 'w-full h-full', true)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-bold text-sm text-purple-950 truncate">${escapeHTML(entry.title)}</h4>
+                <span class="px-2 py-0.5 rounded-lg bg-white/70 border border-white text-[10px] font-bold text-purple-800">${escapeHTML(entry.type)}</span>
+              </div>
+              <div class="flex items-center gap-3 mt-1.5">
+                <div class="flex-1 max-w-[180px] h-2 rounded-full bg-white/65 overflow-hidden border border-white">
+                  <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-pink-400" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-extrabold text-purple-900">★ ${Number(entry.rating).toFixed(1)}/10</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0 hidden sm:block">
+              <div class="text-xs font-bold text-purple-900">Ch. ${entry.chapterProgress || 0}</div>
+              <div class="text-[10px] font-semibold text-purple-700/70">${escapeHTML(entry.origin || '')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================
+    // 6. ADD / EDIT ENTRY MODAL
+    // =========================================
+    function renderTagSuggestions() {
+      document.getElementById('tag-suggestions').innerHTML = SUGGESTED_TROPES.map(tag => `
+        <button type="button" onclick="addTag('${tag}')" class="px-2.5 py-1 rounded-xl bg-white/60 hover:bg-white text-[11px] font-semibold text-purple-800 border border-white/80 transition">+ ${tag}</button>
+      `).join('');
+    }
+
+    function renderModalTags() {
+      const container = document.getElementById('modal-tags-container');
+      if (modalTags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-purple-600/60 italic">No tropes added yet</span>`;
+        return;
+      }
+      container.innerHTML = modalTags.map(t => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200">
+          #${escapeHTML(t)}
+          <button type="button" onclick="removeTag('${escapeHTML(t).replace(/'/g, "\\'")}')" class="hover:text-rose-600 ml-0.5">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addTag(raw) {
+      raw.split(',').forEach(part => {
+        const clean = part.trim();
+        if (clean && !modalTags.includes(clean)) modalTags.push(clean);
+      });
+      renderModalTags();
+    }
+
+    function addTagFromInput() {
+      const input = document.getElementById('tag-input');
+      addTag(input.value);
+      input.value = '';
+    }
+
+    function handleTagKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addTagFromInput();
+      }
+    }
+
+    function removeTag(tag) {
+      modalTags = modalTags.filter(t => t !== tag);
+      renderModalTags();
+    }
+
+    function openEntryModal(id = null) {
+      document.getElementById('entry-form').reset();
+      const deleteBtn = document.getElementById('delete-entry-btn');
+
+      if (id !== null && id !== undefined) {
+        const entry = allEntries.find(e => e.id === Number(id));
+        if (!entry) return;
+        document.getElementById('modal-title').textContent = 'Edit Story';
+        document.getElementById('entry-id').value = entry.id;
+        document.getElementById('entry-title').value = entry.title || '';
+        document.getElementById('entry-origin').value = entry.origin || '';
+        document.getElementById('entry-type').value = entry.type || '';
+        document.getElementById('entry-work-status').value = entry.workStatus || 'In-progress';
+        document.getElementById('entry-reading-status').value = entry.readingStatus || 'Reading';
+        document.getElementById('entry-chapters').value = entry.chapterProgress || 0;
+        document.getElementById('entry-finish-date').value = entry.finishDate || '';
+        document.getElementById('entry-rating').value = entry.rating || '';
+        document.getElementById('entry-review').value = entry.review || '';
+        currentCoverData = entry.cover || '';
+        document.getElementById('entry-cover-url').value = currentCoverData.startsWith('data:') ? '' : currentCoverData;
+        modalTags = [...(entry.tags || [])];
+        deleteBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-title').textContent = 'Add New Title';
+        document.getElementById('entry-id').value = '';
+        currentCoverData = '';
+        document.getElementById('entry-cover-url').value = '';
+        modalTags = [];
+        deleteBtn.classList.add('hidden');
+      }
+
+      updateCoverPreview(currentCoverData);
+      renderModalTags();
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function closeEntryModal() { document.getElementById('entry-modal').classList.add('hidden'); }
+
+    function updateCoverPreview(src) {
+      currentCoverData = src || '';
+      const box = document.getElementById('cover-preview-box');
+      if (currentCoverData) {
+        box.innerHTML = `<img src="${escapeHTML(currentCoverData)}" class="w-full h-full object-cover" alt="Cover preview" />`;
+      } else {
+        box.innerHTML = `<span class="text-2xl">🪐</span>`;
+      }
+    }
+
+    function clearCover() {
+      document.getElementById('entry-cover-url').value = '';
+      updateCoverPreview('');
+    }
+
+    function handleCoverUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 420;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
+          else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('entry-cover-url').value = '';
+          updateCoverPreview(compressed);
+          showToast('Cover compressed & ready!', '📷');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveEntry(event) {
+      event.preventDefault();
+      const rawId = document.getElementById('entry-id').value;
+      const isEdit = rawId !== '';
+      const existing = isEdit ? allEntries.find(e => e.id === Number(rawId)) : null;
+
+      const urlField = document.getElementById('entry-cover-url').value.trim();
+      const finalCover = urlField || currentCoverData;
+
+      const entry = {
+        title: document.getElementById('entry-title').value.trim(),
+        cover: finalCover,
+        origin: document.getElementById('entry-origin').value.trim().toUpperCase(),
+        type: document.getElementById('entry-type').value.trim() || 'Manhwa',
+        workStatus: document.getElementById('entry-work-status').value,
+        readingStatus: document.getElementById('entry-reading-status').value,
+        chapterProgress: Math.max(0, parseInt(document.getElementById('entry-chapters').value, 10) || 0),
+        finishDate: document.getElementById('entry-finish-date').value,
+        rating: parseFloat(document.getElementById('entry-rating').value) || 0,
+        tags: [...modalTags],
+        review: document.getElementById('entry-review').value.trim(),
+        createdAt: existing ? existing.createdAt : Date.now()
+      };
+
+      if (isEdit) {
+        entry.id = Number(rawId);
+        await db.entries.put(entry);
+      } else {
+        await db.entries.add(entry);
+      }
+
+      allEntries = await db.entries.toArray();
+      closeEntryModal();
+      refreshAllViews();
+      showToast(isEdit ? 'Story updated!' : 'Added to Starlit Library!', '⭐');
+    }
+
+    function confirmDeleteCurrentEntry() {
+      const id = Number(document.getElementById('entry-id').value);
+      const entry = allEntries.find(e => e.id === id);
+      if (!entry) return;
+      openConfirmModal(
+        'Delete Story?',
+        `Remove "${entry.title}" from your library? This cannot be undone.`,
+        async () => {
+          await db.entries.delete(id);
+          allEntries = await db.entries.toArray();
+          closeEntryModal();
+          refreshAllViews();
+          showToast('Story removed.', '🗑️');
+        }
+      );
+    }
+
+    // =========================================
+    // 7. STATS DASHBOARD
+    // =========================================
+    function getAvailableYears() {
+      const years = new Set(['2026', '2025']);
+      allEntries.forEach(e => {
+        if (e.finishDate && e.finishDate.length >= 4) years.add(e.finishDate.slice(0, 4));
+      });
+      return [...years].sort((a, b) => b.localeCompare(a));
+    }
+
+    function populateYearSelectors() {
+      const years = getAvailableYears();
+      const statsSel = document.getElementById('stats-year-select');
+      const wrapSel = document.getElementById('wrapped-year-select');
+      const prevStats = statsSel.value;
+      const prevWrap = wrapSel.value;
+
+      statsSel.innerHTML = `<option value="All">All Time</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      wrapSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + `<option value="All">All Time</option>`;
+
+      if ([...statsSel.options].some(o => o.value === prevStats)) statsSel.value = prevStats;
+      if ([...wrapSel.options].some(o => o.value === prevWrap)) wrapSel.value = prevWrap;
+    }
+
+    function filterEntriesByYear(year) {
+      if (year === 'All') return allEntries;
+      return allEntries.filter(e => e.finishDate && e.finishDate.startsWith(year));
+    }
+
+    function renderStats() {
+      const year = document.getElementById('stats-year-select').value;
+      const list = filterEntriesByYear(year);
+
+      const totalTitles = list.length;
+      const completed = list.filter(e => e.readingStatus === 'Completed').length;
+      const totalChapters = list.reduce((sum, e) => sum + (Number(e.chapterProgress) || 0), 0);
+      const rated = list.filter(e => Number(e.rating) > 0);
+      const avgRating = rated.length ? (rated.reduce((s, e) => s + Number(e.rating), 0) / rated.length).toFixed(1) : '—';
+      const marinating = allEntries.filter(e => e.readingStatus === 'Marinating').length;
+
+      const kpis = [
+        { label: 'Total Titles', val: totalTitles, icon: '📚', accent: 'from-purple-200/70 to-white/70' },
+        { label: 'Completed', val: completed, icon: '⭐', accent: 'from-emerald-100/70 to-white/70' },
+        { label: 'Marinating', val: marinating, icon: '🫧', accent: 'from-sky-100/70 to-white/70' },
+        { label: 'Chapters Read', val: totalChapters.toLocaleString(), icon: '📖', accent: 'from-pink-100/70 to-white/70' },
+        { label: 'Avg Rating', val: avgRating === '—' ? '—' : `${avgRating}/10`, icon: '🌙', accent: 'from-amber-100/70 to-white/70' }
+      ];
+
+      document.getElementById('stats-kpi-grid').innerHTML = kpis.map(k => `
+        <div class="glass rounded-3xl p-4 bg-gradient-to-br ${k.accent} flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-800/70">${k.label}</span>
+            <span class="text-lg">${k.icon}</span>
+          </div>
+          <div class="font-serif italic text-3xl font-bold text-purple-950 mt-2">${k.val}</div>
+        </div>
+      `).join('');
+
+      // Status bars
+      const statuses = ['Completed', 'Reading', 'Marinating', 'Paused', 'Dropped'];
+      document.getElementById('chart-status').innerHTML = statuses.map(s => {
+        const count = list.filter(e => e.readingStatus === s).length;
+        const pct = totalTitles ? Math.round((count / totalTitles) * 100) : 0;
+        const st = STATUS_STYLES[s];
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-purple-900">
+              <span>${st.emoji} ${s}</span>
+              <span>${count} (${pct}%)</span>
+            </div>
+            <div class="h-3 w-full rounded-full bg-white/60 overflow-hidden border border-white">
+              <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${st.bar};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Type Donut & Origin List
+      const typeCounts = {}, originCounts = {};
+      list.forEach(e => {
+        typeCounts[e.type || 'Other'] = (typeCounts[e.type || 'Other'] || 0) + 1;
+        originCounts[e.origin || 'Unknown'] = (originCounts[e.origin || 'Unknown'] || 0) + 1;
+      });
+
+      const donutColors = ['#c084fc', '#f472b6', '#7dd3fc', '#6ee7b7', '#fdba74', '#fda4af', '#a5b4fc'];
+      const typeEntries = Object.entries(typeCounts).sort((a, b) => b[1] - a[1]);
+      let cumulative = 0;
+      const radius = 38, circumference = 2 * Math.PI * radius;
+
+      const segments = typeEntries.map(([name, count], idx) => {
+        const frac = totalTitles ? count / totalTitles : 0;
+        const dash = frac * circumference;
+        const offset = -cumulative * circumference;
+        cumulative += frac;
+        return `<circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="${donutColors[idx % donutColors.length]}" stroke-width="14" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${offset}" transform="rotate(-90 50 50)" />`;
+      }).join('');
+
+      document.getElementById('chart-type-donut').innerHTML = `
+        <svg viewBox="0 0 100 100" class="w-36 h-36 drop-shadow-sm">
+          <circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="rgba(255,255,255,0.65)" stroke-width="14" />
+          ${segments}
+          <text x="50" y="53" text-anchor="middle" class="fill-purple-950 font-bold text-[14px]">${totalTitles}</text>
+        </svg>
+        <div class="flex flex-wrap justify-center gap-2 mt-3">
+          ${typeEntries.map(([name, count], idx) => `
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-900 bg-white/65 px-2 py-0.5 rounded-lg border border-white">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${donutColors[idx % donutColors.length]}"></span>
+              ${escapeHTML(name)} (${count})
+            </span>
+          `).join('')}
+        </div>
+      `;
+
+      const originEntries = Object.entries(originCounts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('chart-origin-list').innerHTML = originEntries.length
+        ? `<div class="text-xs font-bold uppercase tracking-wider text-purple-700/70 mb-1">By Origin</div>` +
+          originEntries.map(([org, count]) => `
+            <div class="flex items-center justify-between bg-white/60 px-3 py-2 rounded-xl border border-white text-xs font-bold text-purple-950">
+              <span>${escapeHTML(org)}</span>
+              <span class="text-purple-700">${count} (${totalTitles ? Math.round((count / totalTitles) * 100) : 0}%)</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-purple-700/60 italic">No origin data yet.</p>`;
+
+      // Tropes
+      const tropeCounts = {};
+      list.forEach(e => (e.tags || []).forEach(t => { tropeCounts[t] = (tropeCounts[t] || 0) + 1; }));
+      const topTropes = Object.entries(tropeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxTrope = topTropes[0] ? topTropes[0][1] : 1;
+
+      document.getElementById('chart-tropes').innerHTML = topTropes.length
+        ? topTropes.map(([tag, count], i) => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold text-purple-950">
+                <span>${i + 1}. #${escapeHTML(tag)}</span>
+                <span class="text-fuchsia-700">${count} ${count === 1 ? 'title' : 'titles'}</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-white/60 overflow-hidden border border-white">
+                <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-pink-400" style="width:${Math.round((count / maxTrope) * 100)}%"></div>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-purple-700/60 italic">Add tropes to see your leaderboard.</p>`;
+
+      // Monthly Completions
+      const monthCounts = Array(12).fill(0);
+      list.forEach(e => {
+        if (e.finishDate && e.finishDate.length >= 7) {
+          const m = parseInt(e.finishDate.slice(5, 7), 10) - 1;
+          if (m >= 0 && m < 12) monthCounts[m]++;
+        }
+      });
+      const maxMonth = Math.max(...monthCounts, 1);
+      document.getElementById('chart-monthly').innerHTML = monthCounts.map((c, idx) => `
+        <div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5">
+          <span class="text-[10px] font-bold text-purple-800">${c || ''}</span>
+          <div class="w-full max-w-[26px] rounded-t-xl transition-all duration-500 ${c ? 'bg-gradient-to-t from-purple-400 to-pink-300 shadow-sm' : 'bg-white/55'}" style="height:${c ? Math.max(10, Math.round((c / maxMonth) * 100)) : 8}%"></div>
+          <span class="text-[10px] font-semibold text-purple-800/70">${MONTHS[idx]}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================
+    // 8. SPOTIFY-STYLE YEARLY WRAPPED PLAYER
+    // =========================================
+    function computeWrappedData(year) {
+      const yearList = year === 'All'
+        ? allEntries
+        : allEntries.filter(e => e.finishDate && e.finishDate.startsWith(year));
+
+      const completedList = yearList.filter(e => e.readingStatus === 'Completed' || e.finishDate);
+      const totalChapters = yearList.reduce((s, e) => s + (Number(e.chapterProgress) || 0), 0);
+
+      const monthCounts = Array(12).fill(0);
+      yearList.forEach(e => {
+        if (e.finishDate && e.finishDate.length >= 7) {
+          const m = parseInt(e.finishDate.slice(5, 7), 10) - 1;
+          if (m >= 0 && m < 12) monthCounts[m]++;
+        }
+      });
+      let peakMonthIdx = 0;
+      monthCounts.forEach((c, i) => { if (c > monthCounts[peakMonthIdx]) peakMonthIdx = i; });
+
+      const countMap = (arr) => arr.reduce((acc, v) => { if (v) acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+      const topOf = (map) => Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+      const typeSplit = topOf(countMap(yearList.map(e => e.type))).slice(0, 4);
+      const originSplit = topOf(countMap(yearList.map(e => e.origin))).slice(0, 4);
+
+      const tropeMap = {};
+      yearList.forEach(e => (e.tags || []).forEach(t => { tropeMap[t] = (tropeMap[t] || 0) + 1; }));
+      const topTropes = topOf(tropeMap).slice(0, 5);
+
+      const hallOfFame = [...yearList].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)).slice(0, 3);
+      const rated = yearList.filter(e => Number(e.rating) > 0);
+      const avgRating = rated.length ? (rated.reduce((s, e) => s + Number(e.rating), 0) / rated.length).toFixed(1) : '—';
+
+      return {
+        yearLabel: year === 'All' ? 'All-Time' : year,
+        completedCount: completedList.length,
+        totalChapters,
+        monthCounts,
+        peakMonthName: MONTHS[peakMonthIdx],
+        peakMonthCount: monthCounts[peakMonthIdx],
+        typeSplit,
+        originSplit,
+        topTropes,
+        hallOfFame,
+        avgRating,
+        marinatingCount: allEntries.filter(e => e.readingStatus === 'Marinating').length,
+        droppedCount: allEntries.filter(e => e.readingStatus === 'Dropped').length,
+        completedWorks: allEntries.filter(e => e.workStatus === 'Completed').length,
+        ongoingWorks: allEntries.filter(e => e.workStatus === 'In-progress').length
+      };
+    }
+
+    function launchWrapped() {
+      wrappedYear = document.getElementById('wrapped-year-select').value;
+      wrappedSlideIndex = 0;
+      wrappedAutoplay = true;
+      document.getElementById('wrapped-badge-year').textContent = `${wrappedYear === 'All' ? 'ALL-TIME' : wrappedYear} WRAPPED`;
+      document.getElementById('wrapped-play-btn').textContent = '⏸';
+      document.getElementById('wrapped-overlay').classList.remove('hidden');
+      renderWrappedProgressBars();
+      renderWrappedSlide();
+      startWrappedTimer();
+    }
+
+    function closeWrapped() {
+      stopWrappedTimer();
+      document.getElementById('wrapped-overlay').classList.add('hidden');
+    }
+
+    function renderWrappedProgressBars() {
+      document.getElementById('wrapped-progress-bars').innerHTML = Array.from({ length: WRAPPED_TOTAL_SLIDES }, (_, i) => `
+        <div class="flex-1 h-1.5 rounded-full bg-white/40 overflow-hidden">
+          <div id="wbar-${i}" class="story-bar-fill" style="width:${i < wrappedSlideIndex ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+    }
+
+    function startWrappedTimer() {
+      stopWrappedTimer();
+      wrappedProgress = 0;
+      if (!wrappedAutoplay || wrappedSlideIndex === WRAPPED_TOTAL_SLIDES - 1) return;
+      wrappedTimer = setInterval(() => {
+        wrappedProgress += 2;
+        const bar = document.getElementById(`wbar-${wrappedSlideIndex}`);
+        if (bar) bar.style.width = `${Math.min(wrappedProgress, 100)}%`;
+        if (wrappedProgress >= 100) nextWrappedSlide();
+      }, 100);
+    }
+
+    function stopWrappedTimer() { if (wrappedTimer) clearInterval(wrappedTimer); wrappedTimer = null; }
+
+    function toggleWrappedAutoplay() {
+      wrappedAutoplay = !wrappedAutoplay;
+      document.getElementById('wrapped-play-btn').textContent = wrappedAutoplay ? '⏸' : '▶';
+      if (wrappedAutoplay) startWrappedTimer(); else stopWrappedTimer();
+    }
+
+    function nextWrappedSlide() {
+      if (wrappedSlideIndex < WRAPPED_TOTAL_SLIDES - 1) {
+        wrappedSlideIndex++;
+        renderWrappedProgressBars();
+        renderWrappedSlide();
+        startWrappedTimer();
+      } else {
+        stopWrappedTimer();
+      }
+    }
+
+    function prevWrappedSlide() {
+      if (wrappedSlideIndex > 0) {
+        wrappedSlideIndex--;
+        renderWrappedProgressBars();
+        renderWrappedSlide();
+        startWrappedTimer();
+      }
+    }
+
+    function renderWrappedSlide() {
+      const d = computeWrappedData(wrappedYear);
+      document.getElementById('wrapped-slide-counter').textContent = `${wrappedSlideIndex + 1} / ${WRAPPED_TOTAL_SLIDES}`;
+      const container = document.getElementById('wrapped-slide-content');
+
+      let html = '';
+      if (wrappedSlideIndex === 0) {
+        // Slide 1: Big Reveal
+        html = `
+          <div class="text-center space-y-5">
+            <div class="text-4xl animate-slide-in">🪐 🌙 ⭐</div>
+            <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-purple-700 animate-slide-in">Starlit Library • ${escapeHTML(d.yearLabel)}</p>
+            <div class="glass-strong rounded-3xl p-6 space-y-1 animate-slide-in delay-1">
+              <div class="font-serif italic text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500">${d.completedCount}</div>
+              <div class="text-sm font-bold text-purple-900">Titles Finished</div>
+            </div>
+            <div class="glass-strong rounded-3xl p-6 space-y-1 animate-slide-in delay-2">
+              <div class="font-serif italic text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-purple-600">${d.totalChapters.toLocaleString()}</div>
+              <div class="text-sm font-bold text-purple-900">Total Chapters Read</div>
+            </div>
+          </div>
+        `;
+      } else if (wrappedSlideIndex === 1) {
+        // Slide 2: Peak Reading Month
+        const maxM = Math.max(...d.monthCounts, 1);
+        html = `
+          <div class="text-center space-y-5">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Your Reading Rhythm</p>
+            <h3 class="font-serif italic text-3xl font-bold text-purple-950 animate-slide-in delay-1">
+              ${d.peakMonthCount > 0 ? `${d.peakMonthName} was your binge era` : 'Every month was cozy'}
+            </h3>
+            <p class="text-xs font-semibold text-purple-800/80 animate-slide-in delay-1">
+              ${d.peakMonthCount > 0 ? `You finished ${d.peakMonthCount} ${d.peakMonthCount === 1 ? 'story' : 'stories'} in ${d.peakMonthName} alone.` : 'Add finish dates to see your peak month!'}
+            </p>
+            <div class="glass-strong rounded-3xl p-4 h-44 flex items-end justify-between gap-1 animate-slide-in delay-2">
+              ${d.monthCounts.map((c, i) => `
+                <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                  <div class="w-full rounded-t-lg ${c === d.peakMonthCount && c > 0 ? 'bg-gradient-to-t from-fuchsia-500 to-pink-300' : 'bg-purple-300/70'}" style="height:${c ? Math.max(12, Math.round((c / maxM) * 100)) : 8}%"></div>
+                  <span class="text-[9px] font-bold text-purple-900/70">${MONTHS[i][0]}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (wrappedSlideIndex === 2) {
+        // Slide 3: Format & Origin Split
+        html = `
+          <div class="text-center space-y-4">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Format & Origin Split</p>
+            <h3 class="font-serif italic text-3xl font-bold text-purple-950 animate-slide-in delay-1">Your Constellation of Reads</h3>
+            <div class="glass-strong rounded-3xl p-4 space-y-2 animate-slide-in delay-2 text-left">
+              <div class="text-[11px] font-extrabold uppercase text-purple-700/75">Top Formats</div>
+              ${d.typeSplit.length ? d.typeSplit.map(([t, c]) => `
+                <div class="flex justify-between text-xs font-bold text-purple-950 bg-white/60 px-3 py-2 rounded-xl border border-white">
+                  <span>${escapeHTML(t)}</span>
+                  <span class="text-fuchsia-700">${c}</span>
+                </div>
+              `).join('') : '<p class="text-xs text-purple-700/70">No format data yet.</p>'}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 animate-slide-in delay-3">
+              ${d.originSplit.map(([o, c]) => `<span class="px-3.5 py-1.5 rounded-2xl bg-white/75 border border-white text-xs font-extrabold text-purple-900">${escapeHTML(o)} • ${c}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (wrappedSlideIndex === 3) {
+        // Slide 4: Top Tropes of the Year
+        html = `
+          <div class="text-center space-y-5">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Your Signature Taste</p>
+            <h3 class="font-serif italic text-3xl font-bold text-purple-950 animate-slide-in delay-1">Top Tropes of ${escapeHTML(d.yearLabel)}</h3>
+            <div class="space-y-2.5 animate-slide-in delay-2">
+              ${(d.topTropes.length ? d.topTropes : [['Slow Burn', 1]]).map(([t, c], i) => `
+                <div class="glass-strong rounded-2xl py-3 px-4 font-bold text-sm text-purple-950 flex items-center justify-between">
+                  <span>#${escapeHTML(t)}</span>
+                  <span class="text-xs text-fuchsia-600 font-extrabold">TOP ${i + 1} (${c})</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (wrappedSlideIndex === 4) {
+        // Slide 5: Hall of Fame
+        const top1 = d.hallOfFame[0];
+        html = `
+          <div class="space-y-4">
+            <div class="text-center animate-slide-in">
+              <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700">Hall of Fame</p>
+              <h3 class="font-serif italic text-3xl font-bold text-purple-950">Highest-Rated Reads</h3>
+            </div>
+            <div class="space-y-2.5 animate-slide-in delay-1">
+              ${d.hallOfFame.length ? d.hallOfFame.map((e, i) => `
+                <div class="glass-strong rounded-2xl p-2.5 flex items-center gap-3">
+                  <div class="w-12 h-16 rounded-xl overflow-hidden shrink-0 border border-white shadow-sm">
+                    ${renderCoverMarkup(e, 'w-full h-full', true)}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[10px] font-extrabold text-fuchsia-600">#${i + 1} FAVORITE</div>
+                    <div class="font-bold text-sm text-purple-950 truncate">${escapeHTML(e.title)}</div>
+                    <div class="text-xs font-bold text-amber-600">★ ${e.rating ? Number(e.rating).toFixed(1) : '—'}/10</div>
+                  </div>
+                </div>
+              `).join('') : `<p class="text-center text-sm text-purple-800/70">Rate your stories to unlock the Hall of Fame!</p>`}
+            </div>
+            ${top1 && top1.review ? `
+              <div class="glass rounded-2xl p-3.5 text-center animate-slide-in delay-2">
+                <p class="font-serif italic text-xs text-purple-900 line-clamp-3">“${escapeHTML(top1.review)}”</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (wrappedSlideIndex === 5) {
+        // Slide 6: Shelf Reality Check
+        html = `
+          <div class="text-center space-y-4">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-purple-700 animate-slide-in">Shelf Reality Check</p>
+            <h3 class="font-serif italic text-3xl font-bold text-purple-950 animate-slide-in delay-1">Be honest with yourself…</h3>
+            <div class="grid grid-cols-2 gap-3 animate-slide-in delay-2">
+              <div class="glass-strong rounded-3xl p-4">
+                <div class="text-2xl mb-1">🫧</div>
+                <div class="font-serif italic text-3xl font-bold text-purple-950">${d.marinatingCount}</div>
+                <div class="text-xs font-bold text-purple-800/80">Currently Marinating</div>
+              </div>
+              <div class="glass-strong rounded-3xl p-4">
+                <div class="text-2xl mb-1">🥀</div>
+                <div class="font-serif italic text-3xl font-bold text-purple-950">${d.droppedCount}</div>
+                <div class="text-xs font-bold text-purple-800/80">Dropped Stories</div>
+              </div>
+            </div>
+            <div class="glass-strong rounded-3xl p-4 animate-slide-in delay-3">
+              <div class="text-xs font-bold text-purple-800/80 mb-1">Completed vs. In-Progress Works</div>
+              <div class="font-serif italic text-xl font-bold text-purple-950">${d.completedWorks} Completed • ${d.ongoingWorks} Ongoing</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Slide 7: Downloadable 9:16 Summary Poster
+        const top1 = d.hallOfFame[0];
+        html = `
+          <div class="flex flex-col items-center space-y-3">
+            <div id="wrapped-poster" class="w-full rounded-3xl p-5 space-y-4 border border-white/85 shadow-lg" style="background: linear-gradient(155deg, #f3e8ff 0%, #ffdce8 52%, #d6eeff 100%);">
+              <div class="flex items-center justify-between">
+                <span class="font-serif italic font-bold text-lg text-purple-950 flex items-center gap-1.5"><span>🪐</span> Starlit Library</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/85 text-[10px] font-extrabold text-purple-900">${escapeHTML(d.yearLabel)} WRAPPED</span>
+              </div>
+
+              <div class="flex justify-center gap-2.5 py-1">
+                ${d.hallOfFame.slice(0, 3).map(e => `
+                  <div class="w-20 h-28 rounded-2xl overflow-hidden border-2 border-white shadow-md">
+                    ${renderCoverMarkup(e, 'w-full h-full', true)}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="bg-white/70 rounded-2xl p-3.5 space-y-2 border border-white">
+                <div class="flex justify-between text-xs font-bold text-purple-950">
+                  <span class="text-purple-700/80">#1 Read</span>
+                  <span class="truncate max-w-[180px]">${escapeHTML(top1 ? top1.title : '—')}</span>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-purple-950">
+                  <span class="text-purple-700/80">Top Trope</span>
+                  <span>#${escapeHTML(d.topTropes[0] ? d.topTropes[0][0] : 'Slow Burn')}</span>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-purple-950">
+                  <span class="text-purple-700/80">Chapters Read</span>
+                  <span>${d.totalChapters.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-purple-950">
+                  <span class="text-purple-700/80">Average Rating</span>
+                  <span>★ ${d.avgRating}/10</span>
+                </div>
+              </div>
+              <div class="text-center text-[10px] font-bold tracking-widest uppercase text-purple-800/60">🌙 Starlit Library BL Wrapped ⭐</div>
+            </div>
+
+            <button onclick="downloadWrappedPoster()" class="btn-dreamy w-full py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 relative z-30">
+              <span>Save Poster as PNG</span>
+              <span>⬇️</span>
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    async function downloadWrappedPoster() {
+      const node = document.getElementById('wrapped-poster');
+      if (!node) return;
+      try {
+        if (window.modernScreenshot && typeof window.modernScreenshot.domToPng === 'function') {
+          const dataUrl = await window.modernScreenshot.domToPng(node, { scale: 2 });
+          const link = document.createElement('a');
+          link.download = `starlit-library-wrapped-${wrappedYear}.png`;
+          link.href = dataUrl;
+          link.click();
+          showToast('Wrapped poster saved as PNG!', '🖼️');
+        } else {
+          showToast('Screenshot library offline—take a screenshot to save!', '📸');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Could not export image (try local covers or screenshot).', '⚠️');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('wrapped-overlay').classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') nextWrappedSlide();
+      if (e.key === 'ArrowLeft') prevWrappedSlide();
+      if (e.key === 'Escape') closeWrapped();
+    });
+
+    // =========================================
+    // 9. BACKUP MODAL: EXPORT, IMPORT & CLEAR
+    // =========================================
+    function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
+    function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
+
+    function exportJSON() {
+      const payload = {
+        app: 'Starlit Library BL Tracker',
+        exportedAt: new Date().toISOString(),
+        entries: allEntries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `starlit-library-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!', '💾');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.entries;
+          if (!Array.isArray(list)) throw new Error('Invalid format');
+          for (const item of list) {
+            if (item && item.title) {
+              const copy = { ...item };
+              delete copy.id; // Let Dexie auto-increment cleanly
+              await db.entries.add(copy);
+            }
+          }
+          allEntries = await db.entries.toArray();
+          closeBackupModal();
+          refreshAllViews();
+          showToast(`Imported ${list.length} stories!`, '⭐');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', '⚠️');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmClearLibrary() {
+      openConfirmModal(
+        'Clear Entire Library?',
+        'This will delete all stories currently saved on this device. Export a JSON backup first if you want to keep them.',
+        async () => {
+          await db.entries.clear();
+          localStorage.setItem('starlit_library_seeded', 'true');
+          allEntries = [];
+          closeBackupModal();
+          refreshAllViews();
+          showToast('Library cleared.', '🧹');
+        }
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
